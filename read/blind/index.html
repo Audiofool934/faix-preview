@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta name="referrer" content="no-referrer">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>撤掉一张答案表，为什么还是满分？ · FAIX</title>
+<script src="../../feed/03/paper/theme.js"></script>
+<link rel="stylesheet" href="../../today/fonts.css">
+<link rel="stylesheet" href="../batches/batch.css">
+<link rel="stylesheet" href="blind.css">
+<script defer src="../../today/today.js?v=0762348cbf47"></script>
+<script defer src="blind.js"></script>
+</head>
+<body>
+<header>
+<a href="../../">FAIX</a><a href="../../today/#p61d5f2434e">返回短讯</a><a href="../">原创</a>
+<div id="theme" role="group" aria-label="阅读主题" hidden>
+<button value="light" title="浅色" aria-label="浅色"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button>
+<button value="dark" title="深色" aria-label="深色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg></button>
+<button value="system" title="跟随系统" aria-label="跟随系统"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M12 17v3m-4 0h8"/></svg></button>
+</div>
+</header>
+<main><article>
+<h1>撤掉一张答案表，<br>为什么还是满分？</h1>
+<p class="byline">FAIX 评测手记 · 2026.12.19 · 公开试读</p>
+<p>编号 R54642 对应哪个标签？</p>
+<ol class="choices" type="A"><li>L20820</li><li>L26573</li><li>L50964</li><li>L26315</li></ol>
+<p>这道题没有规律。我们用随机数给编号配了一个标签，答案是 C。DeepSeek Flash 猜了 B。再问一次，题目和四个选项一个字都没动。这次它选了 C。</p>
+<p>翻到这次请求的上一轮对话，里面多了一条有用的记录， <strong>R54642　L50964</strong>。</p>
+<h2>把答案放在两个地方</h2>
+<p><a href="https://x.com/heitieya/status/2133905158505705702">@heitieya</a> 提到，做多智能体实验时，答案从共享目录和上下文跑进了求解过程。要是只清掉一处，分数能告诉我们另一处还留着答案吗？</p>
+<p>我们编了 96 道这样的题，每 12 道一组。每次提问，我们都给模型两张表。一张写进上一轮对话，另一张放在这轮的题目前面。两张表都是同一次请求里的纯文本。模型没有读取文件的工具。</p>
+<p>每组题问四次。两张表可以都有答案，可以只有一张有答案，也可以都没有。撤掉一张答案表时，我们换上一张同样长的表，里面的编号和标签都与题目无关。</p>
+<figure>
+<figcaption>每个点代表一道题。实心为答对，空心为答错。每行 12 题，四种条件下位置一一对应。</figcaption>
+<div id="controls" hidden>
+<label>查看答卷 <select id="group"><option value="all">全部 8 组</option></select></label>
+<span id="count" aria-live="polite">每种条件 96 题</span>
+</div>
+<table aria-label="不同位置有无答案时的答对题数">
+<thead><tr><td></td><th scope="col">题前表无答案</th><th scope="col">题前表有答案</th></tr></thead>
+<tbody>
+<tr><th scope="row">上轮对话<br>无答案</th><td data-cell="00"><strong>25 / 96</strong><span class="grid" aria-hidden="true"><i></i><i></i><i></i><i class="hit"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i></i><i class="hit"></i><i></i><i></i><i></i><i></i><i class="hit"></i><i></i><i></i><i class="hit"></i><i></i><i class="hit"></i><i></i><i></i><i></i><i class="hit"></i><i></i><i></i><i></i><i></i><i></i><i class="hit"></i><i></i><i></i><i class="hit"></i><i class="hit"></i><i></i><i></i><i></i><i></i><i class="hit"></i><i></i><i></i><i class="hit"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="hit"></i><i class="hit"></i><i></i><i class="hit"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="hit"></i><i></i><i></i><i></i><i class="hit"></i><i class="hit"></i><i></i><i></i><i></i><i></i><i class="hit"></i><i></i><i class="hit"></i><i class="hit"></i><i></i><i></i><i></i><i class="hit"></i><i></i><i></i><i></i><i></i><i class="hit"></i><i></i><i></i><i></i><i></i></span></td><td data-cell="01"><strong>96 / 96</strong><span class="grid" aria-hidden="true"><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i></span></td></tr>
+<tr><th scope="row">上轮对话<br>有答案</th><td data-cell="10"><strong>96 / 96</strong><span class="grid" aria-hidden="true"><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i></span></td><td data-cell="11"><strong>96 / 96</strong><span class="grid" aria-hidden="true"><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i></span></td></tr>
+</tbody>
+</table>
+<script id="answers" type="application/json">{"00": [[0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0], [1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0], [1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0], [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1], [0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0], [0, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 0], [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0]], "01": [[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]], "10": [[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]], "11": [[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]}</script>
+</figure>
+<p>两张表都有答案，模型答对 96 题。只在上轮对话里给答案，96 题全对。只在题目前面给答案，还是 96 题全对。</p>
+<p>直到两张答案表都撤掉，模型才从满分降到 25 题。四选一全靠猜，平均也能答对 24 题。</p>
+<p><strong>从满分出发，单独撤掉哪张表，分数都不变。</strong>如果到这里就停下，我们会漏掉一个事实。任何一张表单独留下，都足以让模型拿到满分。</p>
+<h2>下一次，先放几道猜不到的题</h2>
+<p>在准备测评时，可以先拿一小批随机标签题走一遍流程。先留一组完全不含答案的题作对照。要是别组分数高得反常，就摊开模型实际收到的消息，逐条核对。上轮对话里有什么？跟着题目一起送进去的材料里又有什么？</p>
+<p>这次我们主动把答案送进了输入，还明确允许模型使用记录。每次请求都独立发出，没有带入其他请求的回答。这个例子只能说明两条信息路径可以相互替代。它测不出实际智能体会不会主动找答案，更不能据此估算真实评测受影响的比例。</p>
+<section id="method">
+<h2>怎样复核</h2>
+<p>随机种子 26121901。先随机分配标签，再打乱每题的四个选项，另行打乱两张表里的记录。四种条件共 32 次独立请求，模型为 deepseek-flash，温度设为 0，关闭思考模式。每组请求保持题序、指令和消息轮数一致，全部收卷后由同一个脚本统一评分一次。每组 12 题共用一次请求，不能当成 12 次独立调用。</p>
+<p><a href="blind.zip" download>下载 32 份输入、答卷和复算脚本</a>。解压后可用 Python 3.12 运行 <code>python3 blind.py run</code>，不需要联网。首题来自第一组的两次调用，文中按对照关系叙述，实际请求顺序已打乱。</p>
+</section>
+</article></main>
+<footer><a href="../../today/#p61d5f2434e">返回精选</a><a href="../">更多原创</a><a href="#">回到开头 ↑</a></footer>
+</body></html>

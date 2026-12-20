@@ -1,0 +1,79 @@
+:root{
+  color-scheme:light dark;
+  --paper:light-dark(#f4f0e8,#1d2b31);
+  --ink:light-dark(#201e1a,#f0e9dc);
+  --muted:light-dark(#61594e,#b5c0c0);
+  --rule:light-dark(#c9c1b5,#526165);
+  --cpu:light-dark(#a43919,#ffa079);
+  --gpu:light-dark(#006668,#81d2cc);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.19rem/1.92 Stix,News,"Songti SC",serif;text-wrap:pretty}
+header,footer{display:flex;align-items:center;gap:1.6rem;width:min(92%,62rem);margin:auto;font-size:1rem}
+header{padding:1.15rem 0;border-bottom:1px solid var(--rule)}
+header a:first-child{font-size:2.6rem;letter-spacing:-.05em;line-height:1;font-weight:700;color:var(--ink)}
+header a{text-decoration:none;color:var(--muted)}
+header a:nth-child(2){margin-right:auto}
+a{color:var(--gpu);text-underline-offset:.24em;text-decoration-color:var(--rule)}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+button,input{font:inherit;cursor:pointer}
+button{padding:0;background:none;color:inherit;border:0}
+#theme{display:flex;color:var(--muted)}
+#theme button{display:grid;place-items:center;width:2.5rem;height:2.5rem}
+#theme svg{width:1.26rem;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+#theme button:hover{color:var(--gpu)}
+#theme [aria-pressed=true]{color:var(--cpu)}
+main{width:min(90%,45rem);margin:auto}
+article>*{max-width:38rem;margin-inline:auto}
+h1,h2,h3{line-height:1.4;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(2.3rem,4.5vw,3.5rem);margin-top:3.45rem;margin-bottom:.66rem;line-height:1.23}
+h2{font-size:1.94rem;margin-top:3.2rem;margin-bottom:1rem}
+.byline{color:var(--muted);font-size:.95rem;margin-top:1rem;margin-bottom:2rem}
+p{margin-block:1rem}
+figure{max-width:none;margin-block:2.2rem;font-size:1rem;font-variant-numeric:tabular-nums}
+figcaption,#method,#delay{color:var(--muted)}
+figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 1rem}
+#delay{text-align:center;font-size:.94rem;margin:-.9rem 0 0}
+h3{display:flex;align-items:baseline;justify-content:space-between;margin:1.2rem 0 .45rem;font-size:1.15rem}
+.row{display:grid;align-items:center;grid-template-columns:2.75rem 1fr;line-height:1.5}
+.row span{font-size:.93rem;color:var(--muted)}
+.track{position:relative;height:.93rem;background:color-mix(in srgb,var(--rule) 25%,transparent)}
+.track i{position:absolute;inset-block:0}
+.track .gpu{background:var(--gpu)}
+.track .cpu{background:var(--cpu)}
+.track .overhead{background:repeating-linear-gradient(-45deg,transparent,transparent 2px,var(--muted) 2px,var(--muted) 3px)}
+.track i:last-child:not(:first-child){box-shadow:inset 1px 0 var(--paper)}
+fieldset{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:.5rem 2rem;margin:1.5rem 0 .6rem;padding:0;border:none;min-inline-size:0}
+legend{position:absolute;clip-path:inset(100%)}
+input{accent-color:var(--cpu)}
+label span{float:right;color:var(--cpu);font-weight:700}
+input[type=range]{display:block;width:100%;margin:0;min-height:2rem}
+.wait{display:flex;align-items:center;gap:.6rem;cursor:pointer}
+.wait input{margin:0;width:1.05rem;height:1.05rem}
+fieldset button{justify-self:end;text-decoration:underline;text-underline-offset:.26em;color:var(--gpu)}
+#result{font-size:1.24rem;font-weight:700;color:var(--cpu);text-align:center;margin:1.5rem auto}
+#method{font-size:1.02rem}
+#method h2{font-size:1.32rem;color:var(--ink)}
+.math{color:var(--ink);font-variant-numeric:tabular-nums}
+footer{margin:3rem auto 2rem;padding-block:1rem;border-top:1px solid var(--rule)}
+footer a:last-child{margin-left:auto}
+@media(max-width:40rem){
+ body{font-size:1.085rem;line-height:1.84}
+ header,footer{gap:.8rem;font-size:.91rem}
+ header{padding:.75rem 0}
+ header a:first-child{font-size:2rem}
+ #theme button{width:2.1rem}
+ h1{font-size:clamp(1.9rem,8.4vw,2.3rem);margin-top:2rem}
+ h2{font-size:1.45rem;margin-top:2rem}
+ .byline{margin-block:.85rem 1.4rem;font-size:.85rem}
+ figure{font-size:.94rem}
+ fieldset{gap:.3rem .5rem;grid-template-columns:1fr auto}
+ fieldset label:not(.wait){grid-column:1 / -1}
+ #result{font-size:1.12rem}
+ #method{font-size:.98rem}
+}
+@media(max-width:22rem){header{gap:.6rem}header a:first-child{font-size:1.65rem}#theme button{width:1.9rem}}

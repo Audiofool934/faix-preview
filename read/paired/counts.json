@@ -1,0 +1,33 @@
+{
+  "questions": 1319,
+  "model_sha": "b6887ce03ea47d068bf8502ba6ed27f8c5c12a6b",
+  "lighteval_sha_recorded": "494ee12240e716e804ae9ea834f84a2c864c07ca",
+  "dtypes": [
+    "torch.float16",
+    "torch.bfloat16"
+  ],
+  "matched_scores": 2638,
+  "recorded": {
+    "both": 556,
+    "A_only": 48,
+    "B_only": 42,
+    "neither": 673
+  },
+  "differences": {
+    "一边未提取到数字": 16,
+    "数值不同": 74
+  },
+  "allow_dollar": {
+    "both": 561,
+    "A_only": 47,
+    "B_only": 42,
+    "neither": 669
+  },
+  "allow_dollar_changed_items": [
+    265,
+    557,
+    852,
+    878,
+    1209
+  ]
+}

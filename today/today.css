@@ -1,0 +1,114 @@
+:root{
+  color-scheme:light dark;
+  --paper:light-dark(#f5f1e9,#1d2b31);
+  --ink:light-dark(#201e1a,#eee8dd);
+  --muted:light-dark(#645d50,#afc0c2);
+  --rule:light-dark(#c5bcad,#526165);
+  --red:light-dark(#a13817,#ff996d);
+  --blue:light-dark(#006464,#83d4ce);
+  --wash:light-dark(#f6d89d,#6a4027);
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+[hidden]{display:none!important}
+body{margin:auto;max-width:76rem;background:var(--paper);color:var(--ink);font:1rem/1.78 Stix,News,"Songti SC",serif;padding:1.6rem 4vw 4rem;overflow-wrap:anywhere}
+a,button,select,input{color:inherit;font:inherit}
+a{text-decoration:none;text-underline-offset:.23em}
+a:hover,button:hover{text-decoration:underline}
+button,input,select{background:none;border:0;border-radius:0;min-width:0;padding:0}
+button,select{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+h1,h2,h3,p,figure{margin:0}
+header,nav,form,.section-title,#theme{display:flex;align-items:center}
+header{justify-content:space-between}
+h1{font-size:3.3rem;line-height:1;letter-spacing:-.055em}
+h1 span{font-size:1.3rem;letter-spacing:.1em;color:var(--red);vertical-align:middle}
+.stamp{font-size:.9rem;line-height:1.5;text-align:right}
+#theme{margin:0 1.4rem 0 auto}
+#theme button{width:2.5rem;height:2.5rem;display:grid;place-items:center;color:var(--muted)}
+#theme svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#theme button:hover,nav a:hover{color:var(--blue)}
+#theme button[aria-pressed=true]{color:var(--red)}
+nav{font-size:.96rem;gap:1rem 1.8rem;flex-wrap:wrap;padding:1rem 0 .65rem;border-bottom:1px solid var(--rule)}
+.read{font-weight:bold;color:var(--red)}
+nav button{margin-left:auto;color:var(--blue)}
+form{gap:1.5rem;padding:1.25rem 0;flex-wrap:wrap}
+form input{flex:1 1 14rem;border-bottom:1px solid var(--rule)}
+form button,.section-title a,footer{color:var(--muted)}
+.front{display:grid;grid-template-columns:1.72fr 1.03fr .94fr;column-gap:2.6rem;padding:1.85rem 0 2.6rem}
+h3{font-size:1.22rem;line-height:1.45;text-wrap:pretty;margin:.38rem 0 .5rem}
+h3 a:hover,.essay:hover strong{color:var(--red)}
+aside{color:var(--muted);font-size:.84rem;line-height:1.6}
+aside a,.more,footer a{color:var(--blue)}
+time{font-variant-numeric:tabular-nums}
+.lead h3{font-size:clamp(2rem,2.8vw,2.38rem);line-height:1.3;letter-spacing:-.025em;text-wrap:balance;margin:.55rem 0 .9rem}
+.lead p,.first p{font-size:1.075rem}
+img{display:block;width:100%;height:auto;margin:.9rem 0}
+mark,article:target h3 a{background:linear-gradient(transparent 46%,var(--wash) 46%);color:inherit;font-weight:700}
+figure{font-size:.9rem;line-height:1.55;margin-top:1rem}
+figcaption{color:var(--muted);margin-bottom:.42rem}
+figure div{display:grid;grid-template-columns:7rem 1fr 3.6rem;align-items:center;line-height:1.72}
+i{background:var(--blue);display:block;height:.49rem}
+figure div:last-child i{background:var(--red)}
+figure b{text-align:right}
+.more{font-size:.93rem;display:inline-block;margin:.6rem 0 0}
+.side+.side{margin-top:1.8rem}
+.side h3{font-size:1.4rem}
+.rail h2{font-size:1.18rem;line-height:1.3}
+.essay{display:block;margin-top:1.15rem;font-size:.945rem;line-height:1.63}
+.essay:hover{text-decoration:none}
+.essay b,.section-title b{display:block;font-size:.84rem;color:var(--red);letter-spacing:.05em}
+.essay strong{display:block;text-wrap:balance;font-size:1.08rem;margin:.1rem 0 .2rem;line-height:1.48}
+.essay span{color:var(--muted)}
+.section-title{gap:1.5rem;border-top:1px solid var(--rule);padding:1.5rem 0 1.45rem;line-height:1.45}
+.section-title b{font-size:1rem}
+.section-title h2{font-size:1.72rem;text-wrap:balance}
+.section-title a{margin-left:auto;font-size:.875rem}
+.group,body.searching .front{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.3rem 2.6rem}
+.group{padding-bottom:3rem}
+.first h3{font-size:1.46rem}
+article,section{scroll-margin-top:1rem}
+body.searching .primary,body.searching .secondary{display:contents}
+body.searching .rail{display:none}
+body.searching .front:has(.primary[hidden]):has(.secondary[hidden]){display:none}
+body.searching .side{margin:0}
+body.searching .lead h3{font-size:1.4rem}
+.library section{display:grid;grid-template-columns:1fr 1fr;gap:1.8rem 4rem;padding:1rem 0 3rem}
+.library .essay{font-size:1.06rem;line-height:1.75}
+.library strong{font-size:1.65rem;margin:.35rem 0 .6rem}
+footer{border-top:1px solid var(--rule);padding-top:1.3rem;font-size:.9rem}
+footer a{display:inline-block;margin-right:1.5rem}
+footer p{margin-top:.65rem;max-width:52rem}
+@media(max-width:68rem){
+  .front,.group,body.searching .front{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rail{grid-column:1/-1;display:grid;gap:1rem;grid-template-columns:1fr 1fr;margin-top:1.7rem}
+  .rail h2{grid-column:1/-1}
+  .essay{margin:0}
+  nav{column-gap:1.2rem}
+}
+@media(max-width:48rem){
+  body{padding:1.2rem 5vw 3rem}
+  h1{font-size:2.35rem}h1 span{font-size:1.02rem}
+  .front,.group,.library section,body.searching .front{display:block;padding:1.35rem 0}
+  .group{padding-top:0}
+  .rail{display:block;margin-top:1.6rem}
+  .rail .essay{margin-top:1.05rem}
+  .secondary,.group article+article,.library .essay+.essay,body.searching .side{margin-top:1.7rem}
+  .section-title{flex-wrap:wrap;gap:.25rem;padding:1rem 0}
+  .section-title h2{order:3;width:100%;font-size:1.35rem}
+  .section-title b{font-size:.87rem}
+  .lead h3{font-size:1.85rem}
+  .side h3,.first h3,.library strong{font-size:1.32rem}
+  .lead p,.first p{font-size:1.035rem}
+  nav{font-size:.91rem;gap:.6rem 1.15rem}
+  form{gap:.6rem;font-size:.92rem}
+  form input{flex-basis:100%;font-size:1rem}
+}
+@media(max-width:36rem){
+  .stamp{display:flex;justify-content:space-between;width:100%;font-size:.8rem;color:var(--muted)}
+  .stamp br{display:none}
+  #theme{margin:0}
+  header{flex-wrap:wrap;gap:.4rem}
+  nav:has(.read){display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;column-gap:.15rem;white-space:nowrap;font-size:clamp(.79rem,3.85vw,.93rem)}
+  nav button{margin:0;white-space:nowrap}
+}

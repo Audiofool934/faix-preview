@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta name="referrer" content="no-referrer">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>把 512 拆成两批，能省多少时间？ · FAIX</title>
+<script src="../../feed/03/paper/theme.js?v=ac0a188f6c46"></script>
+<link rel="stylesheet" href="../../today/fonts.css?v=e891e6eda31b">
+<link rel="stylesheet" href="batch.css?v=09dd06683c01">
+<script defer src="../../today/today.js?v=0762348cbf47"></script>
+<script defer src="batch.js?v=c1792564513b"></script>
+</head>
+<body>
+<header>
+<a href="../../">FAIX</a><a href="../../today/#p85cb7db6f9">返回短讯</a><a href="../">原创</a>
+<div id="theme" role="group" aria-label="阅读主题" hidden>
+<button value="light" title="浅色" aria-label="浅色"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button>
+<button value="dark" title="深色" aria-label="深色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg></button>
+<button value="system" title="跟随系统" aria-label="跟随系统"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M12 17v3m-4 0h8"/></svg></button>
+</div>
+</header>
+<main><article>
+<h1>把 512 拆成两批，<br>能省多少时间？</h1>
+<p class="byline">FAIX 工程手记 · 2026.12.19 · 公开试读</p>
+<p>512 条查询都到齐了。GPU 算分，CPU 整理结果。如果 GPU 一次算完最快，最后一条结果也会最早交付吗？</p>
+<p><a href="https://x.com/TianyangZh46664/status/2133921507763970346">@TianyangZh46664</a> 用笔记本上的 RTX 5070 Ti 做了 31 轮矩阵乘法测试。一次算 512 条，中位数是 3.080 毫秒。一次算 256 条，中位数是 1.563 毫秒。按这两个数估算，拆批要让 GPU 多忙 46 微秒。</p>
+<p>如果前半批算完就能交给 CPU，它从第 1.563 毫秒就能开工，提前了 1.517 毫秒。最后能省下多少？</p>
+<figure aria-label="两种分批方案的时间轴" data-half="1563" data-whole="3080">
+<figcaption>按 GPU 中位数推算<span id="idle">CPU 和 GPU 同时工作了 400 微秒</span></figcaption>
+
+<div class="example" id="whole">
+<h3>一次算 512 <span>3.880 毫秒</span></h3>
+<div class="row"><span>GPU</span><div class="track"><i class="gpu" style="left:0.00000%;width:79.38144%"></i></div></div>
+<div class="row"><span>CPU</span><div class="track"><i class="cpu" style="left:79.38144%;width:10.30928%"></i><i class="cpu" style="left:89.69072%;width:10.30928%"></i></div></div>
+</div>
+<div class="example" id="split">
+<h3>每次算 256，共两次 <span>3.526 毫秒</span></h3>
+<div class="row"><span>GPU</span><div class="track"><i class="gpu" style="left:0.00000%;width:40.28351%"></i><i class="overhead" style="left:40.28351%;width:0.00000%"></i><i class="gpu" style="left:40.28351%;width:40.28351%"></i></div></div>
+<div class="row"><span>CPU</span><div class="track"><i class="cpu" style="left:40.28351%;width:10.30928%"></i><i class="cpu" style="left:80.56701%;width:10.30928%"></i></div></div>
+</div>
+<fieldset hidden>
+<legend>调整假设</legend>
+<label for="cpu">CPU 每 256 条 <span id="cpu-time">400 微秒</span>
+<input type="range" min="0" max="2000" step="1" value="400" id="cpu"></label>
+<label for="overhead">拆批额外开销 <span id="overhead-time">0 微秒</span>
+<input type="range" min="0" max="500" step="1" value="0" id="overhead"></label>
+<label class="wait"><input type="checkbox" id="wait">CPU 等两批到齐再开工</label>
+<button type="button">还原</button>
+</fieldset>
+<p id="result" aria-live="polite">拆批提前 354 微秒交付。</p>
+<p id="delay" hidden>斜线表示两批交接时，GPU 和 CPU 都在等待。</p>
+</figure>
+<h2>354 微秒够花吗？</h2>
+<p>先用原作者的假设，CPU 每整理 256 条花 400 微秒，交接不耗时。看初始状态的最后一行，两段橙色之间有一块空白。CPU 整理完前半批，还要等 1,163 微秒才能拿到后半批。真正和 GPU 重叠的工作只有 400 微秒。再扣掉 GPU 多花的 46 微秒，余下 354 微秒。</p>
+<p>这 354 微秒就是拆批能花的预算。假设前半批算完，GPU 和 CPU 都要等交接完成才能继续。交接花 300 微秒，拆批还快 54 微秒。花 400 微秒，拆批就慢了 46 微秒。如果程序规定结果全部到齐才能整理，连这段重叠也没了。</p>
+<p>再把 CPU 的活加重一些。每半批耗时超过 1,563 微秒后，第二批结果已经到了，CPU 却还在忙第一批。此时重叠的时间已经占满后半批的 1,563 微秒。扣掉 46 微秒，<strong>即使交接不耗时，拆批最多也只能省 1.517 毫秒。</strong></p>
+<h2>先看程序在哪儿等</h2>
+<p>从收到请求开始计时。GPU 何时算完前半批？CPU 何时动手整理？最后一条结果何时交付？如果前两个时刻之间总隔着后半批的计算，先检查这里有没有一次多余的同步。再用同一批输入对照整批方案，看看最后一条结果有没有真的提前。</p>
+<section id="method">
+<h2>复算口径</h2>
+<p>记每半批的 CPU 耗时为 c，两批间的额外等待为 h，单位均为微秒。两段 CPU 工作串行。允许交叠时，第一段和第二次 GPU 计算同时开始，第二段要等两者完成。</p>
+<p class="math">整批　3,080 + 2c<br>拆批　1,563 + h + max(1,563, c) + c<br>节省　min(1,563, c) − 46 − h</p>
+<p>如果 CPU 必须等齐，节省量变成 −46 − h。这里的“节省”指最后一条结果的交付时间差。未计排队时间，也没模拟不同批量下 CPU 本身的效率变化。</p>
+<p>GPU 数字取自<a href="https://x.com/TianyangZh46664/status/2133921507763970346">作者的 X 长文</a>。作者用未舍入的中位数算出约 47 微秒。我们按展示值相减，得到 46 微秒。作者举了每半批 400 微秒的例子，本文另算了交接开销的上限。单批的中位数乘二，未必等于连续两批总耗时的中位数。我们没有逐轮原始记录，也没有实测检索服务。</p>
+</section>
+</article></main>
+<footer><a href="../../today/#p85cb7db6f9">返回短讯</a><a href="../">更多原创</a><a href="#">回到开头 ↑</a></footer>
+</body></html>

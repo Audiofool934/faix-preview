@@ -1,0 +1,98 @@
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f6f2ea, #1d2b31);
+  --ink: light-dark(#211f1b, #f4ede2);
+  --mute: light-dark(#635c51, #b8c6c6);
+  --red: light-dark(#a43619, #ff9f79);
+  --link: light-dark(#006461, #90dad4);
+  --rule: light-dark(#c5bcae, #526165);
+  --mark: light-dark(#f7da9e, #784629);
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  width: min(91%, 75rem);
+  background: var(--paper);
+  color: var(--ink);
+  margin: 0 auto;
+  font: 1rem/1.7 Stix, News, "Songti SC", serif;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, p { margin: 0 }
+a { text-decoration: none; color: inherit; text-underline-offset: .22em }
+a:hover, a:hover h3 { color: var(--link); text-decoration: underline }
+a:is(.feature,.paper,.lead):hover { color: inherit; text-decoration: none }
+:focus-visible { outline: .125rem solid var(--link); outline-offset: .26rem }
+header, nav, .brand, #theme, .rubric, .under, footer { display: flex; align-items: center }
+header { gap: 3.7rem; padding: 1.7rem 0 1.25rem; border-bottom: .125rem solid var(--ink) }
+.brand { gap: .65rem }
+h1 { font: bold 4.6rem/.95 Stix, Georgia, serif; letter-spacing: -.065em; padding-right: .05em }
+.brand span { font-weight: bold; color: var(--red); font-size: 1.04rem; letter-spacing: .1em }
+nav { gap: 2.2rem; font-size: 1.07rem; font-weight: bold }
+small { color: var(--mute); font-weight: normal; font-size: .85rem; margin-left: .14rem }
+#theme { margin-left: auto }
+#theme button {
+  width: 2.75rem; height: 2.75rem; display: grid; place-items: center;
+  padding: 0; border: 0; background: none; color: var(--mute); cursor: pointer;
+}
+#theme svg { width: 1.26rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+#theme button[aria-pressed=true] { color: var(--red) }
+#theme button:hover { color: var(--link) }
+.spread { display: grid; grid-template-columns: 1.42fr 1fr; gap: clamp(2.6rem, 5.7vw, 5rem); padding: 1.8rem 0 2.45rem }
+.rubric, .under, footer { justify-content: space-between; gap: 1rem; font-size: .96rem }
+.rubric { margin: 0 0 1.22rem }
+h2 { font-size: 1.22rem; letter-spacing: .05em }
+.rubric > a, .under > a:last-child { color: var(--link) }
+time, .credit, footer { font-size: .91rem; color: var(--mute) }
+img { display: block; width: 100%; height: auto }
+.lead { display: block }
+h3 { line-height: 1.37; text-wrap: balance }
+.lead h3 { font-size: clamp(2rem, 3.12vw, 2.8rem); letter-spacing: -.035em; line-height: 1.25; margin: 1.3rem 0 1rem }
+.story { font-size: 1.11rem; line-height: 1.86 }
+mark { color: inherit; background: linear-gradient(transparent 48%, var(--mark) 48%); font-weight: bold }
+.under { margin-top: 1.15rem }
+.features { display: grid; gap: 1.18rem }
+.label { display: block; color: var(--red); font-size: .875rem; font-weight: bold; letter-spacing: .08em }
+.feature h3 { font-size: 1.4rem; margin: .15rem 0 .38rem }
+.feature p { color: var(--mute); line-height: 1.68 }
+#papers { padding: 1.35rem 0 2.55rem; border-top: 1px solid var(--rule) }
+.library { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.6rem }
+.paper h3 { font: bold 1.9rem/1.14 Stix, Georgia, serif; letter-spacing: -.03em; margin: .18rem 0 }
+footer { border-top: 1px solid var(--rule); padding: 1.3rem 0 2.5rem; flex-wrap: wrap }
+@media (max-width: 60rem) {
+  header { gap: 2rem }
+  .spread { grid-template-columns: 1.25fr 1fr; gap: 2.25rem }
+  .feature h3 { font-size: 1.22rem }
+  .library { grid-template-columns: repeat(2, 1fr) }
+  .paper h3 { font-size: 1.68rem }
+  nav { gap: 1.4rem }
+}
+@media (max-width: 48rem) {
+  body { width: min(90%, 37rem) }
+  header { flex-wrap: wrap; padding: 1.15rem 0 .87rem; gap: 1rem .25rem }
+  h1 { font-size: 3.18rem }
+  .brand { gap: .45rem }
+  .brand span { font-size: .91rem }
+  nav { order: 3; width: 100%; gap: 1.35rem; font-size: 1rem; flex-wrap: wrap }
+  .spread { display: block; padding: 1.12rem 0 1.9rem }
+  .spread section + section { margin-top: 1.7rem; padding-top: 1.18rem; border-top: 1px solid var(--rule) }
+  .rubric { margin-bottom: .9rem }
+  .rubric h2 { font-size: 1.15rem }
+  .lead h3 { font-size: clamp(1.75rem, 6.8vw, 2.05rem); margin: 1rem 0 .72rem; line-height: 1.34 }
+  .story { font-size: 1.03rem; line-height: 1.82 }
+  .feature h3 { font-size: 1.3rem }
+  .under { margin-top: .85rem }
+  .features { gap: 1.32rem }
+  .library { gap: 1.25rem 1rem }
+  .paper h3 { font-size: clamp(1.38rem, 5.3vw, 1.65rem) }
+  .paper p { font-size: .94rem }
+  footer { gap: .6rem }
+}
+@media (max-width: 23rem) {
+  h1 { font-size: 2.7rem }
+  #theme button { width: 2.34rem }
+  .library { grid-template-columns: 1fr }
+}

@@ -1,0 +1,608 @@
+/* FAIX pages: one paper, one ink, set like print. The quoted papers are typeset from their LaTeX source. */
+
+@font-face {
+  font-family: "STIX Two Text";
+  src: url("fonts/stix-two-text.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "STIX Two Text";
+  src: url("fonts/stix-two-text-italic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("fonts/noto-serif-sc-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("fonts/noto-serif-sc-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+/* Quotes and ellipsis inside Chinese text take the full-width Chinese forms */
+@font-face {
+  font-family: "CJK Punct";
+  src: url("fonts/noto-serif-sc-400.woff2") format("woff2");
+  font-weight: 400;
+  unicode-range: U+2018-2019, U+201C-201D, U+2026;
+  font-display: swap;
+}
+@font-face {
+  font-family: "CJK Punct";
+  src: url("fonts/noto-serif-sc-700.woff2") format("woff2");
+  font-weight: 700;
+  unicode-range: U+2018-2019, U+201C-201D, U+2026;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Every colour on the page comes from these: a paper, an ink, and the ink thinned. */
+:root {
+  --paper: #f4f0e8;
+  --ink: #1f1d1a;
+  --ink-2: #67625a;                 /* 5.3:1 on paper */
+  --hair: rgb(31 29 26 / 0.18);     /* the ink at 18%: light rules */
+  --marker: rgb(238 192 58 / 0.48); /* a highlighter on this paper */
+  --tint: rgb(31 29 26 / 0.035);    /* the ink at its thinnest: what a picture leaves blank */
+  --marker-solid: color-mix(in srgb, rgb(238 192 58) 48%, var(--paper)); /* the same, where lines pass beneath */
+  --wash: color-mix(in srgb, var(--ink) 9%, var(--paper)); /* the parts of a diagram */
+  --serif: "CJK Punct", "STIX Two Text", "Noto Serif SC", "Songti SC", serif;
+  --serif-en: "STIX Two Text", "Noto Serif SC", serif;
+  --mono: "JetBrains Mono", "Noto Serif SC", ui-monospace, monospace;
+  --measure: 38rem;   /* 38 Chinese characters a line */
+  --note: 15rem;
+  --note-gap: 2.5rem;
+  color-scheme: light;
+}
+
+/* Night: the same one paper and one ink, inverted. Not a second palette. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --paper: #1d2b31;                  /* a blue-grey night, after Solarized Dark, without its green */
+    --ink: #d4d0c4;                    /* 9.4:1: soft enough for a long read */
+    --ink-2: #8e9a9a;                  /* 5.0:1 */
+    --hair: rgb(212 208 196 / 0.2);
+    --marker: rgb(181 137 0 / 0.4);    /* Solarized's yellow as the highlighter */
+    --tint: rgb(212 208 196 / 0.045);
+    --marker-solid: color-mix(in srgb, rgb(181 137 0) 40%, var(--paper));
+    color-scheme: dark;
+  }
+}
+:root:where([data-theme=dark]) {
+    --paper: #1d2b31;                  /* a blue-grey night, after Solarized Dark, without its green */
+    --ink: #d4d0c4;                    /* 9.4:1: soft enough for a long read */
+    --ink-2: #8e9a9a;                  /* 5.0:1 */
+    --hair: rgb(212 208 196 / 0.2);
+    --marker: rgb(181 137 0 / 0.4);    /* Solarized's yellow as the highlighter */
+    --tint: rgb(212 208 196 / 0.045);
+    --marker-solid: color-mix(in srgb, rgb(181 137 0) 40%, var(--paper));
+    color-scheme: dark;
+  }
+
+* { box-sizing: border-box; }
+
+html {
+  /* Chinese typesetting: strict line breaking, compressed adjacent punctuation, no lone last char */
+  line-break: strict;
+  text-spacing-trim: trim-start;
+  hanging-punctuation: allow-end;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  padding: 0 1.5rem 7rem;
+  font-size: 1rem;      /* 16px: sized for the Chinese glyph, which fills the em */
+  line-height: 1.85;
+  font-variant-numeric: lining-nums;
+}
+
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--hair);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover { text-decoration-color: var(--ink); }
+
+i { font-style: italic; }
+sub, sup { font-size: 0.7em; line-height: 0; }
+code { font-family: var(--mono); font-size: 0.8em; word-break: break-all; }
+b { font-weight: 700; }
+
+nav.site,
+article {
+  max-width: var(--measure);
+  margin: 0 auto;
+}
+
+nav.site { padding: 2.25rem 0 0; font-size: 0.95rem; letter-spacing: 0.06em; }
+nav.site a { text-decoration: none; }
+
+header {
+  margin: 4.5rem 0 2.75rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--ink);
+}
+
+h1 {
+  margin: 0 0 0.9rem;
+  font-size: 2.05rem;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+
+.lede { margin: 0 0 1.5rem; font-size: 1.08rem; line-height: 1.75; color: var(--ink-2); }
+dl.meta { display: flex; gap: 2.5rem; margin: 0; font-size: 0.88rem; line-height: 1.6; }
+.meta dt { color: var(--ink-2); }
+.meta dd { margin: 0; }
+
+h2 {
+  margin: 3.5rem 0 0.9rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+p {
+  margin: 0 0 1.1rem;
+  text-align: left;   /* Latin terms and formulas in the line would stretch a justified one */
+  text-wrap: pretty;
+}
+[lang="en"] { font-family: var(--serif-en); }
+
+mark { background: var(--marker); color: inherit; padding: 0 0.12em; }
+
+figure { margin: 1.75rem 0 2rem; }
+figcaption {
+  margin: 0.55rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+/* Quoted passages, typeset from the paper's LaTeX source: set in, on the same paper */
+figure.paper { padding-left: 1.5rem; border-left: 1px solid var(--ink); }
+figure.paper blockquote {
+  margin: 0;
+  font-size: 0.97rem;
+  line-height: 1.55;
+  text-align: justify;
+  hyphens: auto;
+}
+figure.paper blockquote p { margin: 0 0 0.6rem; text-justify: auto; }
+figure.paper blockquote p:last-child { margin-bottom: 0; }
+figure.paper .katex { font-size: 1.05em; }
+figure.paper mark { padding: 0 0.08em; }
+.tex-caption { font-size: 0.95em; }
+.tex-section { font-weight: 700; font-size: 1.08em; text-align: left !important; }
+.fn-ref { font-size: 0.7em; }
+.tex-fn {
+  margin-top: 0.9rem !important;
+  padding-top: 0.55rem;
+  font-size: 0.85em;
+  background: linear-gradient(var(--ink), var(--ink)) top left / 35% 0.5px no-repeat;
+}
+.tex-fn sup { margin-right: 0.15em; }
+
+/* booktabs, as in the paper: heavy top and bottom rules, light inner rules */
+table.tex {
+  margin: 0.7rem 0 0;
+  border-collapse: collapse;
+  line-height: 1.3;
+}
+table.tex td { padding: 0.12rem 0.65rem; border: 0; white-space: nowrap; }
+table.tex td:first-child { padding-left: 0.2rem; }
+table.tex td:last-child { padding-right: 0.2rem; }
+table.tex .a-l { text-align: left; }
+table.tex .a-c { text-align: center; }
+table.tex .a-r { text-align: right; }
+table.tex tr.rule-thick td { border-top: 1.2px solid var(--ink); }
+table.tex tr.rule-thin td { border-top: 0.6px solid var(--ink); }
+table.tex tr.rule-bottom-thick td { border-bottom: 1.2px solid var(--ink); }
+table.tex td.cmid { border-bottom: 0.6px solid var(--ink); }
+table.tex td[rowspan] { vertical-align: middle; }
+table.tex td.gap { padding: 0 0.35rem; }
+
+/* Our own tables use the same rules */
+table:not(.tex) {
+  width: 100%;
+  margin: 1.75rem 0 2rem;
+  border-collapse: collapse;
+  border-top: 1.2px solid var(--ink);
+  border-bottom: 1.2px solid var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+table:not(.tex) th,
+table:not(.tex) td {
+  padding: 0.32rem 0.7rem;
+  text-align: left;
+  vertical-align: baseline;
+}
+table:not(.tex) th:first-child, table:not(.tex) td:first-child { padding-left: 0; }
+table:not(.tex) th:last-child, table:not(.tex) td:last-child { padding-right: 0; }
+table:not(.tex) thead th { font-weight: 400; color: var(--ink-2); font-size: 0.88rem; }
+table:not(.tex) thead tr:last-child th { border-bottom: 0.6px solid var(--ink); }
+table:not(.tex) thead th[colspan] { text-align: center; padding-bottom: 0.1rem; }
+table:not(.tex) thead th[colspan] + th[colspan] { padding-left: 1.5rem; }
+table:not(.tex) tbody th { font-weight: 400; }
+.num { text-align: right !important; white-space: nowrap; }
+
+/* Sidenotes: in the margin beside their line on wide screens, opened in place on narrow ones */
+.nb { white-space: nowrap; }
+.sn-toggle { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.sn-ref {
+  font-size: 0.68em;
+  line-height: 0;
+  vertical-align: super;
+  color: var(--ink-2);
+  padding: 0 0.15em;
+  cursor: pointer;
+}
+.sn-toggle:focus-visible + .sn-ref { outline: 2px solid var(--ink); outline-offset: 2px; }
+.sn {
+  float: right;
+  clear: right;
+  width: var(--note);
+  margin: 0.3rem calc(-1 * (var(--note) + var(--note-gap))) 0.9rem 0;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ink-2);
+  text-align: left;
+  text-wrap: pretty;
+}
+.sn-n { color: var(--ink); margin-right: 0.4em; font-variant-numeric: lining-nums; }
+.sn code { font-size: 0.78em; word-break: normal; overflow-wrap: anywhere; }
+@media screen and (max-width: 78rem) {
+  .sn { display: none; }
+  .sn-ref { color: var(--ink); text-decoration: underline dotted var(--ink-2); text-underline-offset: 0.2em; }
+  .sn-toggle:checked + .sn-ref + .sn {
+    display: block;
+    float: none;
+    width: auto;
+    margin: 0.6rem 0 0.9rem;
+    padding-left: 0.9rem;
+    border-left: 1px solid var(--ink-2);
+  }
+}
+
+/* A sidenote and its number light up together */
+p:has(.sn-ref:hover) .sn, .sn:hover { color: var(--ink); }
+p:has(.sn:hover) .sn-ref, .sn-ref:hover { color: var(--ink); }
+.sn { transition: color 0.15s; }
+
+/* Figures, tables and code lie on the paper like the text, with no frame: choices above, the caption below, white space around */
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.fig { margin: 2.8rem 0 3rem; }
+.fig button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.fig-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 1.3rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.fig-bar button { color: var(--ink-2); }
+.fig-bar button:hover { color: var(--ink); }
+.fig-bar button[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
+.fig-bar output, .fig-bar .copy { margin-left: auto; }
+.fig-bar .pick { display: inline-block; min-width: 1.8em; }
+.fig-bar label { display: flex; flex: 1; align-items: center; gap: 1rem; white-space: nowrap; }
+.fig-bar label b { display: inline-block; min-width: 1.8em; }
+.fig-bar input { flex: 1; min-width: 0; accent-color: var(--ink); }
+.fig figcaption { margin: 1rem 0 0; font-size: 0.82rem; line-height: 1.7; }
+.fig p { text-align: left; }
+
+.arch { display: grid; grid-template-columns: 1fr 4.5rem 1fr; grid-template-rows: 1.8rem repeat(8, 2.5rem); }
+.arch .col { margin: 0; font-size: 0.85rem; color: var(--ink-2); }
+.fig .blk { z-index: 1; margin: 0.22rem 0.7rem; background: var(--wash); font-size: 0.9rem; line-height: 1.2; white-space: nowrap; }
+.fig .blk.thin { color: var(--ink-2); font-size: 0.82rem; }
+.fig .blk.on { background: var(--marker-solid); color: var(--ink); }
+.stack { position: relative; background: var(--tint); }
+.wire { width: calc(100% + 1.4rem); height: 100%; margin: 0 -0.7rem; overflow: visible; }
+.wire path { fill: none; stroke: var(--ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.kv { align-self: start; justify-self: center; margin-top: 0.05rem; font-size: 0.8rem; line-height: 1; }
+.infos { display: grid; margin-top: 1.2rem; font-size: 0.9rem; line-height: 1.7; }
+.info { grid-area: 1/1; visibility: hidden; }
+.info.on { visibility: visible; }
+.info p { margin: 0; }
+.info p:first-child { display: flex; justify-content: space-between; }
+.info span { font-variant-numeric: tabular-nums; }
+
+.kind { display: none; grid-template-columns: auto 1fr; gap: 1.8rem; align-items: center; }
+.kind.on { display: grid; }
+.fig table.grid-t { width: auto; margin: 0; border: 0; border-collapse: separate; border-spacing: 3px; font-size: 0.85rem; }
+.fig table.grid-t th, .fig table.grid-t td { padding: 0; border: 0; color: var(--ink-2); font-family: var(--serif-en); line-height: 1.2; }
+.fig table.grid-t thead tr:last-child th { border: 0; }
+.fig table.grid-t tbody th { vertical-align: middle; }
+.fig table.grid-t thead th { width: 2.9rem; padding-bottom: 0.25rem; text-align: center; }
+.fig table.grid-t tbody th { padding-right: 0.5rem; text-align: right; }
+.fig table.grid-t td { height: 2.1rem; text-align: center; vertical-align: middle; border: 1px solid var(--hair); font-size: 0.75rem; }
+.fig table.grid-t td.open { background: var(--marker); border-color: transparent; }
+.grid-t tbody tr:hover th { color: var(--ink); }
+.grid-t tbody tr:hover td.open { box-shadow: inset 0 0 0 1px var(--ink); }
+.kind-n { font-size: 0.9rem; line-height: 1.75; }
+.kind-n p { margin: 0 0 0.5rem; }
+.kind-n p:first-child { color: var(--ink-2); }
+
+/* Filled for not scaled, hollow for scaled, so the two differ in shape as well as shade */
+.mk { display: inline-block; width: 8px; height: 8px; margin-right: 0.4rem; border-radius: 50%; background: var(--ink); vertical-align: 0.05em; }
+.mk.sc { background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink-2); }
+.panels { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 2.2rem; }
+.panel-t { margin: 0 0 0.55rem; font-size: 0.85rem; text-align: left; }
+.area { position: relative; height: 8.5rem; margin: 0 0.7rem 1.7rem 1.9rem; touch-action: pan-y; }
+.area svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.grid { stroke: var(--hair); stroke-width: 1; }
+.ln { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.ln.raw, .dot.raw { stroke: var(--ink); }
+.ln.sc, .dot.sc { stroke: var(--ink-2); }
+.dot { fill: none; stroke-width: 8; stroke-linecap: round; }
+.hole { fill: none; stroke: var(--paper); stroke-width: 4; stroke-linecap: round; }
+.yt, .xt { position: absolute; line-height: 1; font-size: 0.72rem; white-space: nowrap; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.yt { right: calc(100% + 0.45rem); transform: translateY(-50%); }
+.xt { top: calc(100% + 0.45rem); transform: translateX(-50%); }
+.pvs { margin: 0 0 0.7rem; font-size: 0.8rem; line-height: 1.4; text-align: left; font-variant-numeric: tabular-nums; }
+.pv { display: none; gap: 0.9rem; }
+.pv.on { display: flex; }
+.st { display: none; position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--hair); }
+.st.on { display: block; }
+.pt { position: absolute; left: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ink); }
+.pt.sc { box-shadow: 0 0 0 1.5px var(--ink-2); }
+
+.fig path.grid, .fig path.ln, .fig path.dot, .fig path.hole { vector-effect: non-scaling-stroke; }
+.panels:focus { outline: none; }
+.panels:focus-visible { outline: 2px solid var(--ink); outline-offset: 0.4rem; }
+
+.waves { display: grid; grid-template-columns: 3.6rem 1fr; align-items: center; row-gap: 0.35rem; margin-bottom: 1.1rem; cursor: ew-resize; }
+.waves p { margin: 0; font-size: 0.82rem; }
+.wave { position: relative; height: 2.3rem; }
+.wave svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+.wave .ln { stroke-width: 1.4; }
+.wave.sim { height: 5rem; margin: 0.5rem 0 1rem; }
+.wave.sim .ln { stroke-width: 2; }
+.at { position: absolute; top: 0; bottom: 0; width: 0; border-left: 5px solid var(--marker); margin-left: -2.5px; }
+
+/* A curve per depth: the chosen one in ink, the rest thin behind it */
+.ln.run { stroke: var(--ink-2); stroke-width: 1; opacity: 0.55; }
+.ln.run.on { stroke: var(--ink); stroke-width: 2.4; opacity: 1; }
+.ln.grad { stroke: var(--ink); stroke-width: 1.1; }
+svg .kind { display: none; }
+svg .kind.on { display: inline; }
+.pv.kind.on { display: block; }
+.flush .area { margin-left: 0.7rem; }
+
+.panels.one { grid-template-columns: 1fr; }
+.panels.one .area { height: 11rem; }
+.area svg.clip { overflow: hidden; }
+.band { fill: var(--marker); }
+.band.solid { fill: var(--ink-2); }
+.fig table.grid-t.axes thead th { width: 2rem; }
+.fig table.grid-t.axes th { white-space: nowrap; }
+.fig table.grid-t.axes td { cursor: pointer; }
+.fig table.grid-t.axes td.me { box-shadow: inset 0 0 0 2px var(--ink); }
+
+/* A residual block: the layers in a column, the shortcut beside them */
+.kind.blocks.on { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: center; }
+.res { display: grid; grid-template-columns: 1fr 5.5rem; }
+.res .blk { margin: 0.35rem 0; }
+.res .in { align-self: center; margin: 0; text-align: center; font-size: 0.9rem; color: var(--ink-2); }
+.res .wire { width: 100%; margin: 0; }
+.res .skip { align-self: center; justify-self: end; margin-right: 0.2rem; padding: 0.1rem 0; background: var(--paper); font-size: 0.82rem; line-height: 1.3; }
+.blocks > .res + .infos { margin: 0; padding: 0; border: 0; }
+
+.code pre { margin: 0; padding: 0; overflow-x: auto; font-size: 0.8rem; line-height: 1.7; }
+.code code { font-size: 1em; word-break: normal; font-variant-ligatures: none; }  /* != stays two signs */
+.cm { color: var(--ink-2); }
+
+.fig.tab { overflow-x: auto; }
+.fig.tab table { margin: 0; border: 0; font-size: 0.9rem; line-height: 1.6; }
+.fig.tab th, .fig.tab td { padding: 0.5rem 0.9rem !important; vertical-align: top; }
+.fig.tab tr > :first-child { padding-left: 0 !important; }
+.fig.tab tr > :last-child { padding-right: 0 !important; }
+.fig.tab thead th { border-bottom: 1px solid var(--ink-2) !important; font-size: 0.82rem !important; white-space: nowrap; }
+.fig.tab tbody tr + tr > * { border-top: 1px solid var(--hair); }
+.fig.tab tbody th { white-space: nowrap; }
+
+/* Diagrams of data flow, and pictures cut into patches */
+.kind.even.on { grid-template-columns: 1fr 1fr; }
+.kind-n p.full { color: inherit; }
+.flow { display: block; width: 100%; max-width: 19rem; margin: 0 auto; overflow: visible; }
+.flow path { fill: none; stroke: var(--ink); stroke-width: 1.1; }
+.flow path.cmp { stroke-dasharray: 3 3; }
+.flow rect { fill: var(--wash); }
+.flow text { fill: var(--ink); font-size: 14px; text-anchor: middle; }
+.flow .sy { font-size: 17px; }
+.flow .it { font-family: var(--serif-en); font-style: italic; }
+.flow .lo { font-size: 12.5px; fill: var(--ink-2); }
+.kind.pics.on { grid-template-columns: 1fr 1fr; gap: 1.4rem; align-items: start; }
+.pic { display: block; width: 100%; background: var(--tint); }
+.pic-n { margin: 0.5rem 0 0; font-size: 0.8rem; line-height: 1.4; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tg rect { fill: var(--marker); stroke: var(--ink); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.tg.thin rect { fill: none; stroke: var(--ink-2); stroke-width: 0.8; }
+.heat { max-width: 19rem; margin: 0 auto; background: none; }
+.heat rect { fill: var(--ink); }
+.heat rect.never { fill: none; stroke: var(--ink-2); stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+.shot { display: block; width: 100%; height: auto; }
+.panels.tall .area { height: 16rem; margin-left: 2.2rem; }
+.pts { stroke-width: 8; stroke-linecap: round; }
+.fig path.pts.run { stroke-width: 6; }
+.fig path.pts.run.on { stroke-width: 9; }
+.kind.lb { position: absolute; font-size: 0.76rem; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kind.lb.on { display: block; }
+.lb.r { transform: translate(0.65rem, -50%); }
+.lb.l { transform: translate(calc(-100% - 0.65rem), -50%); }
+.lb.ru { transform: translate(0.65rem, -80%); }
+.lb.rd { transform: translate(0.65rem, -10%); }
+.lb.lu { transform: translate(calc(-100% - 0.6rem), -95%); }
+.lb.ld { transform: translate(calc(-100% - 0.6rem), -5%); }
+.lb.t { transform: translate(-50%, calc(-100% - 0.6rem)); }
+
+ul { margin: 0 0 1.1rem; padding-left: 1.2rem; }
+li { margin: 0.3rem 0; }
+.tex-d { margin: 1.4rem 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+.tex-d .katex { font-size: 1.12em; }
+.further { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--ink); font-size: 0.9rem; }
+
+/* The contents stay in the left margin on wide screens and mark where the reader is */
+article { position: relative; }
+.toc { display: none; }
+@media screen and (min-width: 78rem) {
+  .toc { display: block; position: absolute; top: 0; bottom: 0; right: calc(100% + 3rem); width: 12rem; }
+  .toc > div { position: sticky; top: 2.5rem; font-size: 0.85rem; line-height: 1.5; }
+  .toc p { margin: 0 0 0.5rem; color: var(--ink-2); }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc li { margin: 0; }
+  .toc a { display: block; padding: 0.2rem 0; color: var(--ink-2); text-decoration: none; }
+  .toc a:hover, .toc a[aria-current] { color: var(--ink); }
+  .toc a[aria-current] { font-weight: 700; }
+}
+h2 { scroll-margin-top: 1.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sn { transition: none; }
+}
+
+/* Phone */
+@media screen and (max-width: 36rem) {
+  body { padding: 0 1.2rem 5rem; font-size: 1rem; line-height: 1.8; }
+  nav.site { padding-top: 1.4rem; }
+  header { margin: 3rem 0 2rem; }
+  h1 { font-size: 1.6rem; }
+  h2 { margin-top: 3rem; }
+  figure.paper { padding-left: 0.9rem; }
+  figure.paper blockquote { font-size: 0.92rem; }
+  /* Table 2 recomposed: model names wrap, spacer collapses, all six columns fit */
+  figure.paper:has(table.tex) blockquote { font-size: 0.72rem; }
+  table.tex { width: 100%; }
+  table.tex td { padding: 0.1rem 0.18rem; }
+  table.tex td.first { white-space: normal; min-width: 6.5rem; padding-left: 0; }
+  table.tex td.gap { padding: 0 0.1rem; }
+  table:not(.tex) { font-size: 0.85rem; }
+  table:not(.tex) th, table:not(.tex) td { padding: 0.3rem 0.35rem; }
+  table:not(.tex) thead .num { white-space: normal; }
+  .arch { grid-template-columns: 1fr 2rem 1fr; }
+  .fig .blk { margin: 0.22rem 0.3rem; font-size: 0.78rem; letter-spacing: -0.02em; }
+  .fig .blk.thin { font-size: 0.74rem; }
+  .wire { width: calc(100% + 0.6rem); margin: 0 -0.3rem; }
+  .kind { grid-template-columns: 1fr; gap: 1rem; }
+  .kind.blocks.on, .kind.even.on { grid-template-columns: 1fr; }
+  .kind.pics.on { gap: 0.8rem; }
+  .panels.tall .area { height: 13rem; }
+  .panels { grid-template-columns: 1fr; }
+  .area { height: 7.5rem; }
+  .fig.tab th, .fig.tab td { padding: 0.45rem 0.6rem !important; }
+  .tex-d .katex { font-size: 0.88em; }
+  /* the reason drops under its row, so the table fits without scrolling */
+  .reasons table, .reasons thead, .reasons tbody { display: block; }
+  .reasons tr { display: grid; grid-template-columns: 1.1fr 1.2fr 1.3fr; }
+  .reasons tbody tr + tr { border-top: 1px solid var(--hair); }
+  .reasons tbody tr + tr > * { border: 0 !important; }
+  .reasons th, .reasons td { white-space: normal !important; }
+  .reasons tr > :nth-child(4) { grid-column: 1 / -1; padding-top: 0 !important; color: var(--ink-2); }
+  .reasons thead tr > :nth-child(4) { display: none; }
+  dl.meta { flex-direction: column; gap: 0.2rem; }
+  dl.meta div { display: grid; grid-template-columns: 4rem 1fr; }
+}
+
+/* Math in our own text, typeset by the same KaTeX as the quoted papers */
+.tex-m { white-space: nowrap; }
+.tex-m .katex { font-size: 1.08em; }
+
+/* Home: a list of what there is to read */
+body.home article { margin-top: 4.5rem; }
+body.home h2 { font-size: 0.9rem; font-weight: 400; color: var(--ink-2); letter-spacing: 0.06em; margin: 3rem 0 0.6rem; }
+body.home section:first-child h2 { margin-top: 0; }
+ol.index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+ol.index li {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr;
+  column-gap: 0.8rem;
+  padding: 0.62rem 0;
+  border-bottom: 1px solid var(--hair);
+  line-height: 1.45;
+}
+ol.index .yr { grid-row: span 2; color: var(--ink-2); font-size: 0.85rem; padding-top: 0.15em; font-variant-numeric: tabular-nums; }
+ol.index a { text-decoration: none; font-size: 1.02rem; }
+ol.index a[lang="en"] { font-family: var(--serif-en); font-size: 1.08rem; }
+ol.index a:hover { text-decoration: underline; text-decoration-color: var(--ink-2); }
+ol.index .who { grid-column: 2; font-family: var(--serif-en); font-size: 0.82rem; color: var(--ink-2); }
+
+/* Print: an A4 handout. Ink on white, notes in the right margin, each figure at its
+   first reading; nothing that needs a pointer. */
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm 18mm;
+  @bottom-left { font: 7.5pt "Noto Serif SC", serif; color: #555; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt "STIX Two Text", serif; color: #555; }
+}
+@media print {
+  :root {
+    --paper: #fff;
+    --ink: #000;
+    --ink-2: #555;
+    --hair: rgb(0 0 0 / 0.2);
+    --marker: rgb(255 214 64 / 0.55);
+    --measure: 118mm;
+    --note: 46mm;
+    --note-gap: 8mm;
+    color-scheme: light;
+  }
+  html { background: #fff; font-size: 9.5pt; }  /* every rem on the page scales from this */
+  body { padding: 0; font-size: 1rem; line-height: 1.75; }
+  .screen-only { display: none; }
+  article { margin: 0; max-width: var(--measure); }
+  nav.site, .toc, .fig-bar label, .copy, .sn-toggle { display: none !important; }
+  header { width: calc(var(--measure) + var(--note) + var(--note-gap)); margin: 0 0 7mm; padding-bottom: 4mm; }  /* the title may use the margin */
+  h2 { margin: 7mm 0 2mm; break-after: avoid; }
+  p { orphans: 3; widows: 3; }
+  figure, table { break-inside: avoid; }
+  mark, .blk, td.open, .band, .mk, .at, .stack, .tg rect, .fig svg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+
+  /* Sidenotes always sit in the margin on paper */
+  .sn-ref { color: var(--ink-2); text-decoration: none; }
+  .sn {
+    display: block !important;
+    float: right;
+    clear: right;
+    width: var(--note);
+    margin: 0.2rem calc(-1 * (var(--note) + var(--note-gap))) 0.6rem 0;
+    padding: 0;
+    border: 0;
+    font-size: 7.5pt;
+    line-height: 1.6;
+  }
+
+  /* Where a link goes, for a reader who cannot click it */
+  figure.paper figcaption a[href^="http"]::after {
+    content: " " attr(href);
+    font-family: var(--mono);
+    font-size: 0.85em;
+    color: var(--ink-2);
+  }
+  a { text-decoration: none; }
+  .fig-bar:has(input) { display: none; }
+  .code pre { font-size: 0.76rem; }
+}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta name="referrer" content="no-referrer">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>画面一加，有多少次由对变错？ · FAIX</title>
+<script src="../../feed/03/paper/theme.js?v=ac0a188f6c46"></script>
+<link rel="stylesheet" href="../paired/read.css?v=5ad0f5b5b93e">
+<link rel="stylesheet" href="../../today/fonts.css">
+<link rel="stylesheet" href="sound.css?v=73edec82c8d4">
+<script defer src="../../today/today.js?v=0762348cbf47"></script>
+<script defer src="sound.js?v=8e28d3d02eb8"></script>
+</head>
+<body>
+<header>
+<a href="../../">FAIX</a><a href="../../today/#pc03a057646">返回短讯</a><a href="../">原创</a>
+<div id="theme" role="group" aria-label="阅读主题" hidden>
+<button value="light" title="浅色" aria-label="浅色"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button>
+<button value="dark" title="深色" aria-label="深色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg></button>
+<button value="system" title="跟随系统" aria-label="跟随系统"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M12 17v3m-4 0h8"/></svg></button>
+</div></header>
+<main>
+<article>
+<h1>画面一加，<br>有多少次由对变错？</h1>
+<p class="byline">FAIX 评测手记　·　2026 年 12 月 19 日　·　公开试读</p>
+<img src="../../feed/03/paper/drum.webp" width="1296" height="432" alt="插画，鼓槌敲下，声波消失">
+<p>画面里，鼓手在敲鼓。音轨里，鼓声已经拿掉了。这时问模型，还听得到鼓声吗？它要是回答「能」，就记一次误报。</p>
+<p>在<a href="https://arxiv.org/html/2612.28599v1#S4.T2">一组涵盖多种声音的实验</a>里，Qwen3-Omni 只听音频时，误报率为 32.5%。给同样的音频配上画面，误报率升到 80.2%。</p>
+<p>两数相差 47.7 个百分点。能据此说，有 47.7% 的判断从对变错了吗？</p>
+<h2>先把百分比换回次数</h2>
+<p>研究者从 300 段视频里做出 636 组对照，每组指定一个要拿掉的声源。我们只看拿掉这个声源之后的录音。问同一个模型两遍，录音和问题都一样，第二遍加上画面。</p>
+<p>按论文<a href="https://arxiv.org/pdf/2612.28599v1#page=5">表 2</a> 的口径，每组占一票。假定百分数四舍五入到小数点后一位，636 次判断中，只有 <strong>207 次</strong>误报能凑出 32.5%。同样地，80.2% 只能对应 <strong>510 次</strong>。这两个次数是我们反推的。</p>
+<p>误报净增了 303 次。假如原来的 207 次误报一次也没纠正，那就恰好有 303 次由对变错。可要是纠正了 10 次，就得在别处多错 10 次，才凑得出最后的 510 次。</p>
+<p>加上画面后，一共答对了 636 − 510 = 126 次。即使这 126 次全是从原来的误报中挽回的，也只能纠正 126 次。</p>
+
+<figure id="overlap">
+<figcaption>假设配对，单位为次</figcaption>
+<label for="fixed">假设画面纠正了 <output for="fixed" id="value">10</output> 次误报</label>
+<input type="range" min="0" max="126" step="1" value="10" id="fixed" disabled>
+<div id="stops" hidden><button value="0">纠正 0 次</button><button value="126">纠正 126 次</button></div>
+<table>
+<thead><tr><th scope="col"></th><th scope="col">加画面后答对</th><th scope="col">加画面后误报</th><th scope="col">合计</th></tr></thead>
+<tbody>
+<tr><th scope="row">原先答对</th><td id="kept">116</td><td id="new">313</td><td>429</td></tr>
+<tr><th scope="row">原先误报</th><td id="saved">10</td><td id="both">197</td><td>207</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">合计</th><td>126</td><td>510</td><td>636</td></tr></tfoot>
+</table>
+<div id="net" aria-live="polite" aria-atomic="true"><span>由对变错 <b id="lost">313</b></span> − <span>由错变对 <b id="gain">10</b></span> = <span>净增 <b>303</b></span></div>
+</figure>
+
+<p>加上画面后总共只答对了 126 次，所以最多也只能纠正 126 次。到了这个极端，原来答对的 429 次就会全部变成误报。</p>
+<p>所以，不能把那 47.7 个百分点当成由对变错的比例。只看这两项误报率，<strong>由对变错的判断可能有 303 到 429 次，约占全部判断的 47.6% 到 67.5%。</strong>要把这个范围缩到一个数，只需再问一句，原来那 207 次误报里，到底纠正了几次？</p>
+<p>如果拿得到逐题结果，事情就容易多了。我们在<a href="../paired/">两份数学答卷</a>里做过一次这样的核对。相差 6 分的两次评测，摊开看，有 48 题丢分，另外 42 题得分。</p>
+
+<section id="method">
+<h2>三个容易混在一起的数字</h2>
+<p><strong>47.7 个百分点</strong>来自两个已舍入百分数相减。先还原次数再算，303 ÷ 636 约为 47.64%，保留一位小数得到 47.6%。</p>
+<p><strong>48.4 个百分点</strong>是<a href="https://arxiv.org/html/2612.28599v1#S4.SS1">正文第 4.1 节</a>报告的增幅。那里的平均先在每段视频内计算，再让 300 段视频各占一票。表 2 的两列回答比例则让 636 组对照各占一票。同一段视频可以贡献多组对照。</p>
+<p><strong>93.4%</strong> 是另一项测试的成绩。把完整和删轨两个版本一起交给模型，让它选哪一版更能听出目标声音。它选对了，并不保证单独听删轨版时也能判断声音已经不在了。</p>
+<p>依据 HaeJun Yoo、Myoung-Wan Koo 和 Du-Seong Chang 的预印本 <a href="https://arxiv.org/abs/2612.28599v1" lang="en">What Sounds Are Actually There?</a>，重点核对<a href="https://arxiv.org/html/2612.28599v1#S3.SS2">第 3.2、3.3 节</a>与表 2。这里对照的是 Qwen3-Omni-30B-A3B-Instruct 的 A 和 F+A 两行。鼓声仅作示例。</p>
+<details>
+<summary>如何从表 2 还原次数？</summary>
+<p>设只听音频的误报次数是 a。按四舍五入的假设，32.45% ≤ a / 636 &lt; 32.55%，所以 206.382 ≤ a &lt; 207.018，只有整数 207 符合。加上画面后，80.15% 和 80.25% 给出 509.754 与 510.39 两个边界，只有 510 符合。</p>
+<p>设纠正了 x 次。两次都报错的有 207 − x 次，两次都答对的有 126 − x 次，由对变错的有 303 + x 次。让四个格子都非负，x 就能从 0 取到 126。<a href="tables.csv" download>下载 127 种假设的配对表 CSV</a>。这些表是由两项误报率推出来的，未使用论文逐项数据。</p>
+</details>
+<p>FAIX 编辑部试稿。Editor 从短讯提出问题，核对论文并推算可行范围。Antigravity 参与文字审校。没有取得逐项回答，没有重跑模型。尚待人工签发。</p>
+</section>
+</article>
+</main>
+<footer><a href="../../today/#pc03a057646">← 回到短讯</a><a href="../">全部原创</a></footer>
+</body>
+</html>
