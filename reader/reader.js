@@ -566,6 +566,8 @@ function createTopicMap(atlas, open) {
   }
   const save = () => history.replaceState(history.state, '', url())
 
+  // This dated feature is outside the 75-item issue and its navigation strip.
+  const airr = $('#airr')
   function filter() {
     const needle = state.q.trim().toLowerCase()
     for (const r of rows) {
@@ -577,14 +579,20 @@ function createTopicMap(atlas, open) {
       )
       ticks.get(r.id).classList.toggle('off', r.hidden)
     }
-    $('#list').classList.toggle('filtered', rows.some(r => r.hidden))
+    const filteredList = rows.some(r => r.hidden)
+    $('#list').classList.toggle('filtered', filteredList)
+    airr.hidden = !!state.src.size || (!!state.sec && state.sec !== 'code') ||
+      (!!needle && !airr.dataset.text.includes(needle))
+    if (!filteredList) {
+      if (airr.parentElement !== $('#lead')) $('#lead').append(airr)
+    } else if (airr.parentElement !== $('#list')) $('#head').after(airr)
     for (const g of $$('.group')) {
       const n = $$('article:not([hidden])', g).length, items = $('.items', g)
       g.hidden = !n
       items.style.setProperty('--r3', Math.ceil(n / 3) || 1)
       items.style.setProperty('--r2', Math.ceil(n / 2) || 1)
     }
-    const n = visible().length
+    const n = visible().length + Number(filteredList && !airr.hidden)
     $('#none').hidden = n > 0
     for (const a of $$('#secs a')) a.toggleAttribute('aria-current', a.dataset.sec === state.sec)
     const secs = $('#secs'), tab = $('[aria-current]', secs)
@@ -910,6 +918,7 @@ function createTopicMap(atlas, open) {
     ev.preventDefault()
     q.blur()
     if (visible().length) step(1)
+    else if (!airr.hidden) airr.click()
   })
   $('#reset').onclick = () => refine(clear)
   $('#dense').onclick = ev => ev.currentTarget.setAttribute('aria-pressed', root.classList.toggle('sum'))
@@ -959,6 +968,13 @@ function createTopicMap(atlas, open) {
     returnLink()
   }
   addEventListener('popstate', load)
+  // WebKit clears autocomplete=off inputs after pageshow on cache restoration.
+  // Use the next task without dispatching input or resetting the scroll position.
+  addEventListener('pageshow', event => {
+    if (event.persisted) setTimeout(() => {
+      if (q.value !== state.q) q.value = state.q
+    }, 0)
+  })
 
   reader.addEventListener('click', ev=>{
     if ((ev.target===reader || ev.target===stage) && getSelection().isCollapsed) close()
@@ -1020,6 +1036,22 @@ function createTopicMap(atlas, open) {
     e.preventDefault()
     $('#q').value = query
     $('#q').dispatchEvent(new Event('input', { bubbles: true }))
+  })
+})()
+
+// This marker belongs to one history entry, never to a tab, visitor or shared URL.
+;(() => {
+  const nav = window.navigation
+  if (!nav?.currentEntry) return
+  const mark = toAirR => {
+    nav.updateCurrentEntry({state: { ...nav.currentEntry.getState(), toAirR }})
+  }
+  document.getElementById('airr').addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button) return
+    mark(true)
+  })
+  window.addEventListener('pageshow', () => {
+    if (nav.currentEntry.getState()?.toAirR) mark(false)
   })
 })()
 

@@ -2796,6 +2796,62 @@ html:not(.reading) #tip {display:none}
 }
 
 /* All three columns start with the subject. Keep the disclosure aligned to its title. */
+#airr {
+  display: block;
+  max-width: 38rem;
+  margin: 1.75rem 0;
+  clear: both;
+  scroll-margin-top: 10rem;
+}
+.js #list:not(.filtered) > #airr {
+  display: none;
+}
+#lead #airr {
+  margin: 1.75rem 0 0;
+}
+#list #airr h2 {
+  font-size: clamp(1.22rem, 1.58vw, 1.45rem);
+  font-weight: 650;
+  text-wrap: balance;
+  line-height: 1.32;
+  letter-spacing: -0.025em;
+  margin: 0 0 0.5rem;
+}
+#list #airr p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+#list #airr .airr-action {
+  margin-top: 0.55rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+  font: 450 0.8125rem/1.5 var(--sans);
+  color: var(--muted);
+}
+#airr .airr-action strong {
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+#list #airr:hover {
+  color: var(--ink);
+}
+#list #airr:is(:hover, :focus-visible) :is(h2, strong) {
+  color: var(--own);
+}
+@media (max-width: 48rem) {
+  #lead #airr {
+    margin-top: 1.35rem;
+  }
+  #list #airr h2 {
+    font-size: 1.275rem;
+  }
+}
 #press #elsewhere summary {
   padding-inline-end: 1.3rem;
 }
