@@ -6,112 +6,74 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>AI 写的代码，谁来证明它是对的？ | FAIX</title>
-<script src="../../reader/palette.js"></script>
-<style>:root {
-  color-scheme: light dark;
-  --paper: var(--faix-bg, light-dark(#fcfbf7, #191919));
-  --text: var(--faix-ink, light-dark(#232823, #e9e9e6));
-  --muted: var(--faix-muted, light-dark(#585d58, #b5b6b5));
-  --teal: var(--faix-secondary, light-dark(#006458, #86cfce));
-  --accent: var(--faix-accent, light-dark(#9a391c, #ff9c7a));
-  --sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-}
-* {
-  box-sizing: border-box;
-}
-body {
-  background: var(--paper);
-  color: var(--text);
-  max-width: 41rem;
-  margin: 0 auto;
-  padding: 0 1.25rem 4rem;
-  font:
-    1.17rem/1.94 'Songti SC',
-    STSong,
-    serif;
-}
-header,
-footer {
+<meta name="color-scheme" content="light dark">
+<script src="../../feed/03/paper/theme.js"></script>
+<link rel="preload" href="../../fonts/noto-serif-sc-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/stix-two-text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../paper.css">
+<style>/* Paper typography, spacing, contents and colours come from paper.css. */
+nav.site {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  color: var(--muted);
-  font: 0.8125rem/1.5 var(--sans);
+  gap: 1.1rem;
+  flex-wrap: wrap;
 }
-header {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  background: var(--paper);
-  min-height: 3.6rem;
+#theme {
+  margin-left: auto;
+  display: flex;
+}
+#theme[hidden] {
+  display: none;
+}
+#theme button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  width: 2.45rem;
+  height: 2.45rem;
+  cursor: pointer;
+}
+#theme svg {
+  width: 1.18rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#theme [aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--wash);
+}
+aside,
+footer {
+  max-width: var(--measure);
+  margin: 2.5rem auto 0;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+summary {
+  cursor: pointer;
+  color: var(--ink);
+  margin-bottom: 1rem;
 }
 footer {
-  margin-top: 2.5rem;
+  display: flex;
   justify-content: space-between;
 }
-time {
-  margin-left: auto;
-  font-variant-numeric: tabular-nums;
-}
-header a,
 footer a {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  min-height: 2.75rem;
-  text-decoration: none;
-  color: var(--text);
-  font-weight: 550;
-}
-header b {
-  font-size: 1.45rem;
-  letter-spacing: -0.045em;
-  font-weight: 750;
-}
-header a:hover,
-footer a:hover {
-  color: var(--accent);
-}
-a {
-  color: var(--teal);
-  text-underline-offset: 0.22em;
-  text-decoration-thickness: 1px;
-}
-h1,
-h2 {
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.4;
-  text-wrap: balance;
-}
-h1 {
-  margin: 2.2rem 0 1.2rem;
-  font-size: 2.1rem;
-}
-h2 {
-  margin: 2.55rem 0 1rem;
-  font-size: 1.5rem;
-}
-p {
-  margin: 0 0 1.12em;
-  text-wrap: pretty;
-  overflow-wrap: anywhere;
-}
-.deck {
-  font: 1.05rem/1.8 var(--sans);
-  color: var(--teal);
-  margin-bottom: 2.1rem;
-}
-code {
-  font:
-    0.85em Menlo,
-    monospace;
-  color: var(--teal);
-  overflow-wrap: anywhere;
+  color: var(--ink);
 }
 figure {
-  margin: 2.2rem 0;
-  font: 0.95rem/1.5 var(--sans);
+  --teal: color-mix(in srgb, var(--ink) 60%, #009688);
+  --accent: color-mix(in srgb, var(--ink) 60%, #ed5220);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+figure .panels {
+  display: block;
 }
 fieldset {
   padding: 0;
@@ -127,7 +89,7 @@ legend {
 }
 .cap {
   font-size: 0.8125rem;
-  color: var(--muted);
+  color: var(--ink-2);
   margin-top: 0.9rem;
 }
 .orders {
@@ -143,12 +105,10 @@ legend {
 }
 .orders b {
   display: block;
-  font:
-    700 1.5rem/1.4 Georgia,
-    serif;
+  font: 700 1.5rem/1.4 var(--serif);
 }
 .orders span {
-  font: 500 0.85rem var(--sans);
+  font: 0.85rem var(--serif);
 }
 .high {
   background: color-mix(in srgb, var(--teal) 14%, var(--paper));
@@ -165,7 +125,7 @@ input {
 }
 label {
   display: inline-block;
-  background: color-mix(in srgb, var(--text) 6%, var(--paper));
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
   border-radius: 0.35rem;
   cursor: pointer;
   padding: 0.7em 1.12em;
@@ -174,7 +134,7 @@ label {
 }
 input:checked + label {
   color: var(--paper);
-  background: var(--text);
+  background: var(--ink);
 }
 input:focus-visible + label {
   outline: 2px solid var(--accent);
@@ -205,41 +165,11 @@ input:focus-visible + label {
 .fail {
   color: var(--accent);
 }
-figcaption {
-  font: 0.84rem/1.7 var(--sans);
-  color: var(--muted);
-  margin-top: 1rem;
+
+h1 span {
+  display: inline-block;
 }
-aside {
-  font: 0.92rem/1.85 var(--sans);
-  color: var(--muted);
-  margin-top: 2.8rem;
-}
-summary {
-  font-weight: 640;
-  color: var(--teal);
-  cursor: pointer;
-  margin-bottom: 1rem;
-  scroll-margin-top: 4rem;
-}
-@media (max-width: 44rem) {
-  body {
-    font-size: 1.11rem;
-    padding: 0 1.2rem 3rem;
-  }
-  h1 {
-    font-size: 1.82rem;
-    margin: 1.6rem 0 1rem;
-  }
-  h1 span {
-    display: block;
-  }
-  h2 {
-    font-size: 1.34rem;
-  }
-  .deck {
-    font-size: 0.98rem;
-  }
+@media (max-width: 36rem) {
   figure {
     font-size: 0.9rem;
   }
@@ -252,13 +182,9 @@ summary {
   label {
     padding: 0.75em 0.92em;
   }
-  header {
-    font-size: 0.78rem;
-  }
 }
 @media (max-width: 23rem) {
-  header,
-  header a {
+  nav.site {
     gap: 0.5rem;
   }
   .verdict b {
@@ -266,30 +192,12 @@ summary {
   }
 }
 @media print {
-  :root {
-    --paper: white;
-    --text: black;
-    --teal: #006458;
-    --accent: #9a391c;
-    --muted: #444;
-  }
-  body {
-    padding: 0;
-    max-width: none;
-    print-color-adjust: exact;
-    font-size: 11.7pt;
-    line-height: 1.63;
-  }
-  header {
-    position: static;
-  }
-  header a span,
   footer,
   input,
   label {
     display: none;
   }
-  .panels {
+  figure .panels {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 2rem;
@@ -304,17 +212,6 @@ summary {
   .orders div {
     padding: 0.35rem 0;
   }
-  h1 span {
-    display: inline;
-  }
-  h2 {
-    break-after: avoid;
-  }
-  p {
-    orphans: 2;
-    widows: 2;
-    margin-bottom: 0.76em;
-  }
   figure,
   aside {
     break-inside: avoid;
@@ -323,9 +220,17 @@ summary {
 </style>
 </head>
 <body>
-<header><a href="../../"><b>FAIX</b> <span>← 首页</span></a>
-<span>技术特写</span><time datetime="2026-12-21">2026.12.21</time></header>
-<main><article><h1>AI 写的代码，<span>谁来证明它是对的？</span></h1><p class="deck">开源编程语言 AirR 想让 AI 把代码和数学证明一起交给程序员。拿一段排序程序来说，最值得人细读的，是定义先后顺序的那一行。</p><p>给一批买单排队，出价 20 元的排在 10 元前面。如果两个人都出 20 元，谁先来，谁排前面。</p><p>这两条规矩，哪一条写错了更容易被发现？</p><p>FAIX 用 <a href="https://github.com/airr-lang/airr">AirR</a> 改写了一段订单排序程序，请 AI 改了几行。程序里还附着一份数学证明。代码和证明都通过了编译器的检查。</p><p>随后，编辑动了一个字符。再跑一遍，所有出 10 元的都排到了出 20 元的前面。原来的证明一行没改，居然还管用。</p><p>另一次，编辑保留了高价优先，只让两笔同价的订单有可能换个位置。这回，程序还没运行，AirR 就报错了。</p><h2>让编译器读懂那份解释</h2><p>AirR 的作者 Wenfeng Qin 在<a href="https://airr-lang.github.io/intro/">项目博客</a>里谈到一个越来越让人头疼的问题。AI 写代码很快，工程师逐行读代码的速度却很难跟着提上去。</p><p>工程师读一段同事写的程序，有时会停下来问一句，这样改，原来排在前面的人会不会被挤到后面去？同事可以指着代码解释给他听。换成 AI，它也能写出一段很像样的解释。工程师现在有两份东西要读了。</p><p>Qin 想让编译器也读得懂第二份。他把这种分工叫作“证明导向编程”。</p><p>人先写下程序必须遵守的约定。以刚才的买单为例，排完队，原来的订单一笔都不能丢，一笔也不能多。所有订单要按规定的次序排好。两笔订单如果出价相同，谁本来排在前面，谁就得留在前面。</p><p>这些约定用数学语言写在程序里，叫作契约。AI 交来代码后，AirR 的编译器沿着代码往下推，列出要兑现契约，哪些条件必须成立。简单的算术它可以自己做，遇到反复执行的循环，写程序的一方常常还要补上几步证明。</p><p>有一步，拿三笔订单就能看明白。假设三个人依次出价 10 元、20 元、15 元。程序从左到右，每次只比相邻两笔，把价格低的那笔留在右边。头两笔比完，10 元到了第二位。再跟 15 元比，10 元又到了第三位。</p><p>这时可以放心不管最后一笔了。下一轮只需排前面两笔。</p><p>凭什么每回都能少看一笔？因为跟第三笔比价的，已经是头两笔里较低的那个。再往后走一步，跟第四笔比价的，也一定是前三笔里最低的那个。这样一路比到头，最低价的自然落在队尾。</p><p>在教科书里，这叫冒泡排序。在 <a href="https://oscholar.cn/paper/3309946">AirR 论文</a>里，作者为一份完整的冒泡排序数过，光是交代函数和循环要满足的条件，就有 20 条，另外还有四段证明。</p><h2>跟着代码搬家的证明</h2><p>FAIX 根据 <a href="https://github.com/airr-lang/airr/blob/0a9cd1dd6d7b07c9d5cb8fac8ee4d69e4ac6ba05/docs/by-example/06-sort.md">AirR 教程</a>改写了这段程序，请 DeepSeek Flash 做一次重构。换个写法，排出来的队得和原来一模一样。</p><p>原来的程序先问“这两笔站错了吗？”如果站错了，就交换位置。现在改成先问“这两笔站对了吗？”</p><p>DeepSeek 对调了两个分支。跟着交换动作一起搬家的，还有解释“这两笔换完，较低的价格为什么仍然在右边”的那段证明。AirR 接受了这次修改。</p><p>这里有个容易忽略的细节。DeepSeek 动手前，旧证明已经写好了。程序员接手老代码，常碰到注释还在解释几年前的写法。写成证明，那几行解释就得跟着新代码重新接受检查。</p><p>接下来，动手的是 FAIX 编辑。开头两次让人意外的检查结果，区别就在于改动落在了哪里。</p><p>先看同价的两笔。原先，只有右边出价<strong>更高</strong>，它才能往前挪。把条件放宽到右边出价<strong>不低于</strong>左边，两笔都出 20 元的订单，碰到一起也要换个位置。</p><p>只要队里恰好就这两个人，后来的人便插到了前面。契约明文答应过要保留他们的先后。编译器在交换那一步停了下来，报告无法证明这次交换能守住约定。</p><p>再看把价格排反的那次。程序里有一行单独写着，两笔订单摆在一起，怎样算站对了。原来是左边的价格大于或等于右边。编辑把 <code>&gt;=</code> 改成了 <code>&lt;=</code>。</p><p>从此每次比较，留在右边的都是价格较高的那笔。走到队尾的也就变成了最高价。再读一遍刚才的证明，只要把“较低”换成“较高”，每一步都说得通。</p><p>程序里的证明甚至连“高”和“低”都没写。它从头到尾只管把按规定该排在最后的那一笔送到队尾。至于“按规定”指什么，每回都去读那一行。</p><h2>哪一份才是原件</h2><p>在把程序交给 DeepSeek 之前，FAIX 还做了一件事。用 AirR 存下一份任务文件，只允许修改负责这轮排序的函数体。决定价格先后的那行代码在大括号外面，和契约一起留了底。</p><p>拿出这份文件，再检查同一份低价优先的程序，AirR 拒绝了。理由很具体，受保护的部分被改过。</p><figure>
+<nav class="site"><a href="../../" aria-label="FAIX 首页">FAIX</a><a href="../#library">论文解读</a><div id="theme" role="group" aria-label="阅读主题" hidden>
+<button value="light" title="浅色" aria-label="浅色"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button>
+<button value="dark" title="深色" aria-label="深色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg></button>
+<button value="system" title="跟随系统" aria-label="跟随系统"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M12 17v3m-4 0h8"/></svg></button>
+</div></nav>
+<main><article><header><h1>AI 写的代码，<span>谁来证明它是对的？</span></h1><p class="lede">开源编程语言 AirR 想让 AI 把代码和数学证明一起交给程序员。拿一段排序程序来说，最值得人细读的，是定义先后顺序的那一行。</p>
+<dl class="meta"><div><dt>原文</dt><dd>AirR · Wenfeng Qin</dd></div>
+<div><dt>发布</dt><dd><time datetime="2026-12-21">2026 年 12 月 21 日</time></dd></div></dl>
+</header>
+<nav class="toc" aria-label="目录"><div><p>目录</p><ol><li><a href="#contracts">让编译器读懂那份解释</a></li><li><a href="#proof">跟着代码搬家的证明</a></li><li><a href="#baseline">哪一份才是原件</a></li></ol></div></nav>
+<p>给一批买单排队，出价 20 元的排在 10 元前面。如果两个人都出 20 元，谁先来，谁排前面。</p><p>这两条规矩，哪一条写错了更容易被发现？</p><p>FAIX 用 <a href="https://github.com/airr-lang/airr">AirR</a> 改写了一段订单排序程序，请 AI 改了几行。程序里还附着一份数学证明。代码和证明都通过了编译器的检查。</p><p>随后，编辑动了一个字符。再跑一遍，所有出 10 元的都排到了出 20 元的前面。原来的证明一行没改，居然还管用。</p><p>另一次，编辑保留了高价优先，只让两笔同价的订单有可能换个位置。这回，程序还没运行，AirR 就报错了。</p><h2 id="contracts">让编译器读懂那份解释</h2><p>AirR 的作者 Wenfeng Qin 在<a href="https://airr-lang.github.io/intro/">项目博客</a>里谈到一个越来越让人头疼的问题。AI 写代码很快，工程师逐行读代码的速度却很难跟着提上去。</p><p>工程师读一段同事写的程序，有时会停下来问一句，这样改，原来排在前面的人会不会被挤到后面去？同事可以指着代码解释给他听。换成 AI，它也能写出一段很像样的解释。工程师现在有两份东西要读了。</p><p>Qin 想让编译器也读得懂第二份。他把这种分工叫作“证明导向编程”。</p><p>人先写下程序必须遵守的约定。以刚才的买单为例，排完队，原来的订单一笔都不能丢，一笔也不能多。所有订单要按规定的次序排好。两笔订单如果出价相同，谁本来排在前面，谁就得留在前面。</p><p>这些约定用数学语言写在程序里，叫作契约。AI 交来代码后，AirR 的编译器沿着代码往下推，列出要兑现契约，哪些条件必须成立。简单的算术它可以自己做，遇到反复执行的循环，写程序的一方常常还要补上几步证明。</p><p>有一步，拿三笔订单就能看明白。假设三个人依次出价 10 元、20 元、15 元。程序从左到右，每次只比相邻两笔，把价格低的那笔留在右边。头两笔比完，10 元到了第二位。再跟 15 元比，10 元又到了第三位。</p><p>这时可以放心不管最后一笔了。下一轮只需排前面两笔。</p><p>凭什么每回都能少看一笔？因为跟第三笔比价的，已经是头两笔里较低的那个。再往后走一步，跟第四笔比价的，也一定是前三笔里最低的那个。这样一路比到头，最低价的自然落在队尾。</p><p>在教科书里，这叫冒泡排序。在 <a href="https://oscholar.cn/paper/3309946">AirR 论文</a>里，作者为一份完整的冒泡排序数过，光是交代函数和循环要满足的条件，就有 20 条，另外还有四段证明。</p><h2 id="proof">跟着代码搬家的证明</h2><p>FAIX 根据 <a href="https://github.com/airr-lang/airr/blob/0a9cd1dd6d7b07c9d5cb8fac8ee4d69e4ac6ba05/docs/by-example/06-sort.md">AirR 教程</a>改写了这段程序，请 DeepSeek Flash 做一次重构。换个写法，排出来的队得和原来一模一样。</p><p>原来的程序先问“这两笔站错了吗？”如果站错了，就交换位置。现在改成先问“这两笔站对了吗？”</p><p>DeepSeek 对调了两个分支。跟着交换动作一起搬家的，还有解释“这两笔换完，较低的价格为什么仍然在右边”的那段证明。AirR 接受了这次修改。</p><p>这里有个容易忽略的细节。DeepSeek 动手前，旧证明已经写好了。程序员接手老代码，常碰到注释还在解释几年前的写法。写成证明，那几行解释就得跟着新代码重新接受检查。</p><p>接下来，动手的是 FAIX 编辑。开头两次让人意外的检查结果，区别就在于改动落在了哪里。</p><p>先看同价的两笔。原先，只有右边出价<strong>更高</strong>，它才能往前挪。把条件放宽到右边出价<strong>不低于</strong>左边，两笔都出 20 元的订单，碰到一起也要换个位置。</p><p>只要队里恰好就这两个人，后来的人便插到了前面。契约明文答应过要保留他们的先后。编译器在交换那一步停了下来，报告无法证明这次交换能守住约定。</p><p>再看把价格排反的那次。程序里有一行单独写着，两笔订单摆在一起，怎样算站对了。原来是左边的价格大于或等于右边。编辑把 <code>&gt;=</code> 改成了 <code>&lt;=</code>。</p><p>从此每次比较，留在右边的都是价格较高的那笔。走到队尾的也就变成了最高价。再读一遍刚才的证明，只要把“较低”换成“较高”，每一步都说得通。</p><p>程序里的证明甚至连“高”和“低”都没写。它从头到尾只管把按规定该排在最后的那一笔送到队尾。至于“按规定”指什么，每回都去读那一行。</p><h2 id="baseline">哪一份才是原件</h2><p>在把程序交给 DeepSeek 之前，FAIX 还做了一件事。用 AirR 存下一份任务文件，只允许修改负责这轮排序的函数体。决定价格先后的那行代码在大括号外面，和契约一起留了底。</p><p>拿出这份文件，再检查同一份低价优先的程序，AirR 拒绝了。理由很具体，受保护的部分被改过。</p><figure>
 <fieldset><legend>四笔买单，换一个比较符号</legend>
 <div class="cap">收到订单的先后</div><div class="orders"><div class="low"><small>96 号</small><b>10<span> 元</span></b></div><div class="high"><small>21 号</small><b>20<span> 元</span></b></div><div class="high"><small>14 号</small><b>20<span> 元</span></b></div><div class="low"><small>72 号</small><b>10<span> 元</span></b></div></div>
 <input id="desc" name="price" type="radio" checked><label for="desc">高价在前　≥</label>
@@ -335,20 +240,31 @@ summary {
     <div class="verdict"><div>只查当前程序 <b class="ok">通过</b></div><div>对照原任务 <b class="fail">拒绝</b></div></div></div></div>
 </fieldset>
 <figcaption>原任务要求高价在前。两份程序用的是同一套排序证明。同价的订单始终保持收到时的先后。</figcaption>
-</figure><p>AirR 能认出那行代码变了，却不知道市场上该谁先成交。照<a href="https://oscholar.cn/paper/3309946">论文第 26 页</a>的说明，哪怕只在受保护的地方改改排版，也得重新生成任务文件。</p><p>这让程序员可以把一件很费眼力的活交出去。无论 AI 在允许改动的那段代码里换了多少行，原来的要求有没有跟着变，编译器能帮忙核对。新的写法能不能兑现这些要求，才轮到那几段证明来回答。</p><p>最后，FAIX 把保存任务的时间往后挪了一步。</p><p>等低价优先的程序交上来，先用它生成任务文件，再拿这份文件验收。两条命令挨着执行，一切顺利。10 元的订单又排到了最前面。</p><p>编译器把交稿那天的规矩又核对了一遍。开工那天说好的“高价优先”，它从没见过。</p></article><aside><details><summary>来源与复核</summary><p><a href="https://github.com/airr-lang/airr">项目源码</a> · <a href="https://oscholar.cn/paper/3309946">论文及作者信息</a> · <a href="https://airr-lang.github.io/">在线体验</a></p><p>演示程序依据 AirR 第六课和论文第 6.2 节改写，使用版本 0a9cd1d 的原生检查器。四笔订单为构造数据，不涉及真实交易。图中用元标示价格。页面切换展示本机记录，不会在线编译。</p><p>DeepSeek Flash 获得了含证明的旧程序，未测试从零生成证明。对照原任务时，AirR 核对<a href="https://github.com/airr-lang/airr/blob/0a9cd1dd6d7b07c9d5cb8fac8ee4d69e4ac6ba05/src/check/contracts/baseline.rs#L10-L86">允许改动的函数体之外的源码摘要</a>。同价交换和价格翻转是分开的改动。前者按教程提示复核，后者由 FAIX 设计。文中没有测算审查时间。</p></details></aside></main>
+</figure><p>AirR 能认出那行代码变了，却不知道市场上该谁先成交。照<a href="https://oscholar.cn/paper/3309946">论文第 26 页</a>的说明，哪怕只在受保护的地方改改排版，也得重新生成任务文件。</p><p>这让程序员可以把一件很费眼力的活交出去。无论 AI 在允许改动的那段代码里换了多少行，原来的要求有没有跟着变，编译器能帮忙核对。新的写法能不能兑现这些要求，才轮到那几段证明来回答。</p><p>最后，FAIX 把保存任务的时间往后挪了一步。</p><p>等低价优先的程序交上来，先用它生成任务文件，再拿这份文件验收。两条命令挨着执行，一切顺利。10 元的订单又排到了最前面。</p><p>编译器把交稿那天的规矩又核对了一遍。开工那天说好的“高价优先”，它从没见过。</p></article><aside><details id="sources"><summary>来源与复核</summary><p><a href="https://github.com/airr-lang/airr">项目源码</a> · <a href="https://oscholar.cn/paper/3309946">论文及作者信息</a> · <a href="https://airr-lang.github.io/">在线体验</a></p><p>演示程序依据 AirR 第六课和论文第 6.2 节改写，使用版本 0a9cd1d 的原生检查器。四笔订单为构造数据，不涉及真实交易。图中用元标示价格。页面切换展示本机记录，不会在线编译。</p><p>DeepSeek Flash 获得了含证明的旧程序，未测试从零生成证明。对照原任务时，AirR 核对<a href="https://github.com/airr-lang/airr/blob/0a9cd1dd6d7b07c9d5cb8fac8ee4d69e4ac6ba05/src/check/contracts/baseline.rs#L10-L86">允许改动的函数体之外的源码摘要</a>。同价交换和价格翻转是分开的改动。前者按教程提示复核，后者由 FAIX 设计。文中没有测算审查时间。</p></details></aside></main>
 
 <footer><a href="../../">← 首页</a><span>FAIX · 公开试读</span></footer>
+<script src="../../common.js"></script>
 <script>// no-referrer can hide the previous URL. Only go back to a marked cover entry.
 const nav = window.navigation
-const index = nav?.currentEntry?.index
-if (index > 0 && nav.entries()[index - 1]?.getState()?.toAirR) {
-  for (const link of document.querySelectorAll('header a, footer a')) {
-    link.addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button) return
-      event.preventDefault()
-      history.back()
-    })
-  }
+for (const link of document.querySelectorAll('a[href="../../"]')) {
+  link.addEventListener('click', (event) => {
+    if (
+      !nav?.currentEntry ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.shiftKey ||
+      event.button
+    )
+      return
+    // A reader can follow multiple section anchors before choosing Home.
+    const entries = nav.entries()
+    let i = nav.currentEntry.index - 1
+    while (entries[i]?.sameDocument) i--
+    if (!entries[i]?.getState()?.toAirR) return
+    event.preventDefault()
+    history.go(i - nav.currentEntry.index)
+  })
 }
 </script>
 </body>

@@ -566,8 +566,9 @@ function createTopicMap(atlas, open) {
   }
   const save = () => history.replaceState(history.state, '', url())
 
-  // This dated feature is outside the 75-item issue and its navigation strip.
+  // Keep the guide in the paper index, outside the issue's 75 navigation ticks.
   const airr = $('#airr')
+  const paperText = airr.dataset.text + ' faix 原创 论文解读 ai 编程 订单排序 高价优先 低价优先 数学证明 coding'
   function filter() {
     const needle = state.q.trim().toLowerCase()
     for (const r of rows) {
@@ -581,18 +582,18 @@ function createTopicMap(atlas, open) {
     }
     const filteredList = rows.some(r => r.hidden)
     $('#list').classList.toggle('filtered', filteredList)
-    airr.hidden = !!state.src.size || (!!state.sec && state.sec !== 'code') ||
-      (!!needle && !airr.dataset.text.includes(needle))
-    if (!filteredList) {
-      if (airr.parentElement !== $('#lead')) $('#lead').append(airr)
-    } else if (airr.parentElement !== $('#list')) $('#head').after(airr)
+    const paperHit = needle && (!state.src.size || state.src.has('论文')) &&
+      (!state.sec || state.sec === 'code') && paperText.includes(needle)
+    airr.hidden = !!needle && !paperHit
+    if (paperHit) $('#head').after(airr)
+    else if (airr.parentElement !== $('#papers')) $('#papers span').after(airr)
     for (const g of $$('.group')) {
       const n = $$('article:not([hidden])', g).length, items = $('.items', g)
       g.hidden = !n
       items.style.setProperty('--r3', Math.ceil(n / 3) || 1)
       items.style.setProperty('--r2', Math.ceil(n / 2) || 1)
     }
-    const n = visible().length + Number(filteredList && !airr.hidden)
+    const n = visible().length + Number(!!paperHit)
     $('#none').hidden = n > 0
     for (const a of $$('#secs a')) a.toggleAttribute('aria-current', a.dataset.sec === state.sec)
     const secs = $('#secs'), tab = $('[aria-current]', secs)
@@ -918,7 +919,7 @@ function createTopicMap(atlas, open) {
     ev.preventDefault()
     q.blur()
     if (visible().length) step(1)
-    else if (!airr.hidden) airr.click()
+    else if (airr.parentElement === $('#list')) airr.click()
   })
   $('#reset').onclick = () => refine(clear)
   $('#dense').onclick = ev => ev.currentTarget.setAttribute('aria-pressed', root.classList.toggle('sum'))

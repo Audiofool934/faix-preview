@@ -2014,4 +2014,6 @@ html[data-surface='archive'] body:has(#filters) > nav :is(a, button) {
 #shelf {display:flex;flex-wrap:wrap;gap:.5rem 1rem}
 #features,#news,#papers,#shelf {scroll-margin-block-start:8rem}
 #features {display:block; height:0}
+#list > #airr {display:block;padding-block:1rem;font:550 .9375rem/1.45 var(--sans)}
+#list > #airr:hover {color:var(--own)}
 html:not(.js) .mast #find {visibility:hidden}
