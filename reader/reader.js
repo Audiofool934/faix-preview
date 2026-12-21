@@ -993,10 +993,17 @@ function createTopicMap(atlas, open) {
 ;
 ;(() => {
   const $ = (selector) => document.querySelector(selector)
+  const agentFeed = $('#agentFeed')
+  const query = new URL(agentFeed.href).searchParams.get('q')
+  const count = [...document.querySelectorAll('#list article[id]')].filter(article =>
+    article.dataset.text.includes(query),
+  ).length
   const keys = JSON.parse($('#full-blind').content.querySelector('#answers').textContent)
   const dots = Array.from({ length: 96 }, () => document.createElement('i'))
   $('#points').append(...dots)
   function draw() {
+    agentFeed.textContent = FAIX.t(`全部 ${count} 篇 Agent 报道`, `All ${count} agent stories`) + ' →'
+
     const key = [$('#earlier'), $('#before')].map((input) => +input.checked).join('')
     const answers = keys[key].flat()
     dots.forEach((dot, i) => dot.classList.toggle('hit', !!answers[i]))
@@ -1008,10 +1015,10 @@ function createTopicMap(atlas, open) {
   addEventListener('pageshow', draw)
   draw()
   for (const el of document.querySelectorAll('#press [hidden]')) el.hidden = false
-  $('#agentFeed').addEventListener('click', (e) => {
+  agentFeed.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
     e.preventDefault()
-    $('#q').value = '智能体'
+    $('#q').value = query
     $('#q').dispatchEvent(new Event('input', { bubbles: true }))
   })
 })()
