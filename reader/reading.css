@@ -1,0 +1,48 @@
+/* Bind the existing typography and diagrams to the reader's saved palette.
+   Without JavaScript, leave each document's system colour scheme in place. */
+@media screen {
+  :root[data-palette] {
+    --paper: var(--faix-bg);
+    --ink: var(--faix-ink);
+    --ink-2: var(--faix-muted);
+    --muted: var(--faix-muted);
+    --hair: var(--faix-line);
+    --line: var(--faix-line);
+    --rule: var(--faix-line);
+    --tint: var(--faix-side);
+    --wash: var(--faix-hover);
+    --marker: var(--faix-mark);
+    --marker-solid: var(--faix-mark);
+    --red: var(--faix-accent);
+    --blue: var(--faix-secondary);
+    --cpu: var(--faix-accent);
+    --gpu: var(--faix-secondary);
+    --copper: var(--faix-accent);
+    --teal: var(--faix-secondary);
+  }
+
+  /* The newspaper highlights text with --wash. Papers use it for diagrams. */
+  :root[data-palette] mark,
+  :root[data-palette] article:target h3 a {
+    --wash: var(--faix-mark);
+  }
+
+  :root[data-palette] figure:has(#desc) {
+    --teal: var(--faix-secondary);
+    --accent: var(--faix-accent);
+  }
+
+  #theme #appearance {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+}
+
+@media print {
+  :root[data-palette] {
+    color-scheme: light !important;
+  }
+  #theme, #appearance-menu, #palette-outside {
+    display: none !important;
+  }
+}

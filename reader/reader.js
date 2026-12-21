@@ -1057,20 +1057,19 @@ function createTopicMap(atlas, open) {
 })()
 
 ;
+// Also used on standalone articles, which have no issue, search or locale script.
 ;(() => {
-  const $ = (s) => document.querySelector(s)
-  const { t } = FAIX
-  const root = document.documentElement
-  const mast = $('.mast'),
-    views = $('.mast .views'),
-    input = $('.mast #q'),
-    form = $('.mast #find')
+  const views = document.querySelector('.mast .views')
+  const host = views || document.getElementById('theme')
+  if (!host || document.getElementById('appearance')) return
+  const t = views && typeof FAIX !== 'undefined' ? FAIX.t : (zh) => zh
   const button = document.createElement('button')
   button.id = 'appearance'
   button.type = 'button'
   button.innerHTML =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.65"/><path d="M12 3.4a8.6 8.6 0 0 0 0 17.2Z" fill="currentColor"/></svg>'
-  views.append(button)
+  host.append(button)
+  host.hidden = false
   const panel = document.createElement('div')
   panel.id = 'appearance-menu'
   panel.setAttribute('role', 'dialog')
@@ -1163,6 +1162,78 @@ function createTopicMap(atlas, open) {
       if (document.activeElement !== hex) hex.value = color
     })
   }
+  function labels() {
+    const name = t('阅读配色', 'Reading colors')
+    button.title = name
+    for (const el of [button, panel]) el.setAttribute('aria-label', name)
+    for (const [id, b] of Object.entries(choices))
+      b.querySelector('b').textContent = t(...names[id])
+    colors.forEach(({ picker, hex, label }, i) => {
+      label.textContent = t(...fields[i])
+      picker.setAttribute('aria-label', label.textContent)
+      hex.setAttribute('aria-label', label.textContent + ' HEX')
+    })
+  }
+  function place() {
+    const rect = button.getBoundingClientRect()
+    const width = document.documentElement.clientWidth
+    const right = Math.max(10, width - rect.right)
+    panel.style.right = Math.min(right, Math.max(10, width - panel.offsetWidth - 10)) + 'px'
+    if (!views) {
+      const top = Math.max(0, Math.min(rect.bottom + 6, innerHeight * 0.4))
+      panel.style.setProperty('--panel-top', top + 'px')
+      outside.style.top = top + 'px'
+    }
+  }
+  panel.addEventListener('beforetoggle', (e) => {
+    const on = e.newState === 'open'
+    outside.hidden = !on
+    button.setAttribute('aria-expanded', String(on))
+    if (on) {
+      place()
+      requestAnimationFrame(() => {
+        if (panel.matches(':popover-open')) place()
+      })
+    }
+  })
+  addEventListener('resize', () => {
+    if (panel.matches(':popover-open')) place()
+  })
+  document.addEventListener('faix-palette', paint)
+  document.addEventListener('faix-language', labels)
+  paint()
+  labels()
+  function openTheme() {
+    if (location.hash === '#theme' && !panel.matches(':popover-open')) panel.showPopover()
+  }
+  addEventListener('hashchange', openTheme)
+  openTheme()
+
+  addEventListener(
+    'keydown',
+    (e) => {
+      if (panel.matches(':popover-open')) {
+        e.stopImmediatePropagation()
+        if (e.key === 'Escape') {
+          e.preventDefault()
+          panel.hidePopover()
+          button.focus({ preventScroll: true })
+        }
+      }
+    },
+    true,
+  )
+})()
+
+;
+;(() => {
+  const $ = (s) => document.querySelector(s)
+  const { t } = FAIX
+  const root = document.documentElement
+  const mast = $('.mast'),
+    views = $('.mast .views'),
+    input = $('.mast #q'),
+    form = $('.mast #find')
   const dismiss = $('#dismissSearch')
   const filters = $('#filters')
   // Keep each older edition's own index and return state behind the same search field.
@@ -1198,15 +1269,6 @@ function createTopicMap(atlas, open) {
   }
   const narrow = matchMedia('(max-width: 45rem)')
   function labels() {
-    const name = t('阅读配色', 'Reading colors')
-    button.title = name
-    for (const el of [button, panel]) el.setAttribute('aria-label', name)
-    for (const [id, b] of Object.entries(choices)) b.querySelector('b').textContent = t(...names[id])
-    colors.forEach(({ picker, hex, label }, i) => {
-      label.textContent = t(...fields[i])
-      picker.setAttribute('aria-label', label.textContent)
-      hex.setAttribute('aria-label', label.textContent + ' HEX')
-    })
     dismiss.setAttribute('aria-label', t('清除搜索', 'Clear search'))
     const terms = [
       ['首页', 'Home'],
@@ -1219,27 +1281,8 @@ function createTopicMap(atlas, open) {
     const resume = $('#resume')
     if (resume) resume.setAttribute('aria-label', t('继续阅读', 'Resume reading'))
   }
-  function place() {
-    panel.style.right = Math.max(10, innerWidth - button.getBoundingClientRect().right) + 'px'
-  }
-  panel.addEventListener('beforetoggle', (e) => {
-    const on = e.newState === 'open'
-    outside.hidden = !on
-    button.setAttribute('aria-expanded', String(on))
-    if (on) place()
-  })
-  addEventListener('resize', () => {
-    if (panel.matches(':popover-open')) place()
-  })
-  document.addEventListener('faix-palette', paint)
   document.addEventListener('faix-language', labels)
-  paint()
   labels()
-  function openTheme() {
-    if (location.hash === '#theme' && !panel.matches(':popover-open')) panel.showPopover()
-  }
-  addEventListener('hashchange', openTheme)
-  openTheme()
 
   function expand() {
     if (narrow.matches) {
@@ -1277,15 +1320,6 @@ function createTopicMap(atlas, open) {
   addEventListener(
     'keydown',
     (e) => {
-      if (panel.matches(':popover-open')) {
-        e.stopImmediatePropagation()
-        if (e.key === 'Escape') {
-          e.preventDefault()
-          panel.hidePopover()
-          button.focus({ preventScroll: true })
-        }
-        return
-      }
       if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.defaultPrevented) return
       if (e.key === 'Escape' && form.contains(e.target)) {
         e.stopImmediatePropagation()
