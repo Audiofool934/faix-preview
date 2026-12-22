@@ -1,6 +1,8 @@
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)]
-const links = $$('.list a'), narrow = matchMedia('(max-width:52rem)')
+const links = $$('.list a[data-key]'), narrow = matchMedia('(max-width:52rem)')
 let current
+// An event that was merged into another one keeps its old link.
+const ALIAS = JSON.parse($('#alias').textContent)
 const DRAFTS = 'faix-board-lab-drafts'
 const saved = () => { try { return JSON.parse(localStorage.getItem(DRAFTS)) ?? {} } catch { return {} } }
 const slot = (t) => t.closest('.case').id + '/' + t.dataset.form
@@ -22,6 +24,8 @@ function show(key, move = true) {
   current = found
   $$('.case').forEach((c) => c.classList.toggle('on', c === found))
   links.forEach((a) => { a.classList.toggle('on', a.dataset.key === key); a.dataset.key === key ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current') })
+  const fold = $('.list a.on')?.closest('.fold')
+  if (fold) fold.open = true
   if (move) scrollTo(0, 0)
   if (!narrow.matches) $('.list a.on').scrollIntoView({ block: 'nearest' })
   count()
@@ -71,7 +75,8 @@ function count() {
 }
 function copy() { const b = $('.copy', current); if (b.textContent === '复制') put(area().value, b, area()) }
 function go() {
-  const key = location.hash.slice(1)
+  let key = location.hash.slice(1)
+  key = ALIAS[key] ?? key
   document.body.classList.toggle('open', !!key)
   const known = !key || links.some((a) => a.dataset.key === key)
   $('.lost').hidden = known
@@ -81,7 +86,8 @@ function go() {
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button')
   if (!b) return
-  if (b.dataset.mark) mark(b.dataset.mark, b.closest('.case'))
+  if (b.dataset.text) put(b.dataset.text, b, { select() { getSelection().selectAllChildren(b.closest('details')) } })
+  else if (b.dataset.mark) mark(b.dataset.mark, b.closest('.case'))
   else if (b.classList.contains('tray')) digest(b)
   else if (b.classList.contains('reset')) { const t = area(); t.value = t.defaultValue; keep(t); count() }
   else if (b.dataset.tab) {
@@ -101,6 +107,32 @@ document.addEventListener('keydown', (e) => {
   } else if ('123'.includes(k)) mark(['go', 'done', 'no'][k - 1])
   else if (k === 'c') copy()
 })
+// What changed since this browser last opened the desk. The visit counts as over after 20 quiet minutes.
+{
+  const SEEN = 'faix-board-lab-seen'
+  let seen = {}
+  try { seen = JSON.parse(localStorage.getItem(SEEN)) ?? {} } catch {}
+  const now = Date.now() / 1000
+  if (!seen.last || now - seen.last > 1200) seen.base = seen.last ?? null
+  seen.last = now
+  try { localStorage.setItem(SEEN, JSON.stringify(seen)) } catch {}
+  if (seen.base) {
+    const fresh = []
+    for (const a of links) {
+      const last = JSON.parse(a.dataset.log).filter(([t]) => t > seen.base - 900).at(-1)
+      if (!last) continue
+      fresh.push(last[1])
+      const s = document.createElement('i')
+      s.textContent = last[1]
+      a.append(s)
+    }
+    const n = (f) => fresh.filter(f).length
+    const words = [[n((x) => x === '新进'), '件新进'], [n((x) => x.endsWith('改为可以发')), '件变成可以发'], [n((x) => x === '找到原文' || x.startsWith('找到原文') && !x.endsWith('可以发')), '件找到原文']]
+    const box = $('.news')
+    box.textContent = `上次打开以后：${words.filter(([k]) => k).map(([k, w]) => `${k} ${w}`).join('，') || '没有变化'}`
+    box.hidden = false
+  }
+}
 addEventListener('hashchange', go)
 addEventListener('popstate', go)
 addEventListener('storage', paint)

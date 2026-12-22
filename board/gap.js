@@ -3,7 +3,7 @@ document.addEventListener('pointerover', (e) => {
   const d = e.target.closest('.strip i')
   tip.hidden = !d
   if (!d) return
-  tip.textContent = `${d.dataset.at} ${d.dataset.by}，${d.dataset.likes} 赞。${d.dataset.text}`
+  tip.textContent = `${d.dataset.at} ${d.dataset.by}，${d.dataset.likes}。${d.dataset.text}`
   const r = d.getBoundingClientRect()
   tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left)) + 'px'
   tip.style.top = (r.bottom + tip.offsetHeight + 12 > innerHeight ? r.top - tip.offsetHeight - 8 : r.bottom + 8) + 'px'

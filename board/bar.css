@@ -5,14 +5,15 @@
 .top-bar .logo{font-size:1.625rem;line-height:1.2;font-weight:700;letter-spacing:-.025em;text-decoration:none;color:inherit}
 .top-bar .now{font-size:.9375rem;color:var(--ink);white-space:nowrap}.top-bar .now small{margin-left:.375rem;font-size:.75rem;color:var(--muted)}
 .top-bar .data{justify-self:end;color:var(--muted);white-space:nowrap}
+.top-bar .data button{font:inherit;font-weight:600;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:.25em}.top-bar .late{color:var(--accent)}.top-bar .late::after{content:'，更新已停'}
 .panels{display:flex;gap:.125rem;padding:.1875rem;border-radius:10px;background:var(--side);white-space:nowrap}
 .panels a{padding:.3125rem 1rem;border-radius:8px;font-size:.9375rem;line-height:1.5;color:var(--muted);text-decoration:none}
 .panels a:hover{color:var(--ink)}
 .panels a[aria-current]{background:light-dark(#fff,#3a3a38);color:var(--ink);font-weight:600}
-@media(max-width:64rem){.panels a{padding-inline:.75rem}.top-bar .data{display:none}.top-bar{grid-template-columns:minmax(0,1fr) auto}}
+@media(max-width:64rem){.panels a{padding-inline:.75rem}.top-bar .data:not(.late,:has(button)){display:none}.top-bar{grid-template-columns:minmax(0,1fr) auto}}
 @media(max-width:52rem){
 :root{--bar:6rem}
 .top-bar{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;gap:.375rem;padding:0 1rem}
-.top-bar .logo{font-size:1.375rem}
+.top-bar .logo{font-size:1.375rem}.top-bar .data{grid-row:3;justify-self:start}:root:has(.data.late,.data button){--bar:7.5rem}
 .panels a{flex:1;padding:.375rem 0;text-align:center;font-size:.875rem}
 }

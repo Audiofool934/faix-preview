@@ -8,3 +8,27 @@ function tick() {
 }
 tick()
 setInterval(tick, 1000)
+
+// The pages are made again after each reading. The big screen turns by itself. The other panels wait for a click,
+// so nothing moves while someone reads or edits.
+const data = document.querySelector('.data'), built = +data.dataset.at
+function late() {
+  const hours = (Date.now() / 1000 - +document.querySelector('.data').dataset.at) / 3600
+  document.querySelector('.data').classList.toggle('late', hours > 2)
+}
+async function look() {
+  if (document.hidden && !window.turnTo) return
+  try {
+    const { at } = await (await fetch('version.json', { cache: 'no-store' })).json()
+    if (at > built && !document.querySelector('main[data-built]')) {
+      if (window.turnTo) return void window.turnTo(at)
+      const b = Object.assign(document.createElement('button'), { type: 'button', textContent: '有新数据，点此更新' })
+      b.onclick = () => location.reload()
+      document.querySelector('.data').replaceChildren(b)
+    }
+  } catch {} // Offline: keep the page and look again later.
+  late()
+}
+late()
+setInterval(look, 3 * 60 * 1000)
+document.addEventListener('visibilitychange', look)

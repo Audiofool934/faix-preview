@@ -1,5 +1,5 @@
 // Only a panel whose content changes turns. Rows turn from the top, one after another.
-const states = JSON.parse(document.getElementById('states').textContent)
+let states = JSON.parse(document.getElementById('states').textContent)
 const rows = [...document.querySelectorAll('.wall li')], clock = document.querySelector('.clock')
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 let run = 0
@@ -31,7 +31,7 @@ function tone(li, row) {
   d.classList.toggle('act', m === 'go')
   d.classList.toggle('quiet', m === 'no' || m === 'done' || (!m && row.d !== '今天发'))
 }
-const LAST = states.length - 2 // the final state is the desk order
+let LAST = states.length - 2 // the final state is the desk order
 let shown = LAST
 async function show(n) {
   const id = ++run
@@ -56,3 +56,21 @@ document.querySelector('.ctl').addEventListener('click', (e) => {
 addEventListener('storage', () => show(shown))
 rows.forEach((li, i) => { const r = states[shown].rows[i]; li.querySelector('[data-f=d] b').textContent = status(r); tone(li, r) })
 document.querySelector(`[data-state="${shown}"]`).setAttribute('aria-pressed', true)
+
+// A new reading turns the board in place. A choice of another view stays.
+let at = +document.querySelector('.data').dataset.at
+window.turnTo = async (next) => {
+  if (next <= at) return
+  const page = new DOMParser().parseFromString(await (await fetch(location.pathname, { cache: 'no-store' })).text(), 'text/html')
+  const time = page.querySelector('.data')
+  if (!time || +time.dataset.at <= at) return
+  const wasPicks = shown > LAST
+  states = JSON.parse(page.getElementById('states').textContent)
+  LAST = states.length - 2
+  at = +time.dataset.at
+  document.querySelector('.data').replaceWith(time)
+  const old = [...document.querySelectorAll('[data-state]')]
+  page.querySelectorAll('[data-state]').forEach((b) => old[0].before(b))
+  old.forEach((b) => b.remove())
+  show(wasPicks ? LAST + 1 : LAST)
+}
