@@ -2106,8 +2106,10 @@ body { text-spacing-trim: trim-start }
 ::selection { background: var(--mark) }
 
 /* No single character is left alone on the last line of a title or a note.
-   The overview measures its own cells, so their lines are left as they are. */
-:is(#list, #doc) :is(h3, .claim, .cond li),
+   The overview measures its own cells, so their lines are left as they are.
+   The title of an open story keeps its balanced lines from reader.css. */
+#list :is(.group h2, h3),
+:is(#list, #doc) :is(.claim, .cond li),
 #rail a,
 .rel :is(strong, span),
 .story-title,
@@ -2123,6 +2125,8 @@ body { text-spacing-trim: trim-start }
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+/* On a narrower screen a whole question is one phrase longer than the line. */
+@media (min-width: 22.5rem) { #list .group h2 { word-break: keep-all; overflow-wrap: anywhere } }
 
 /* The dot between two labels has the same space on both sides. */
 .meta > * + *::before { margin-inline: .3em }
