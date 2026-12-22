@@ -57,8 +57,8 @@ mark{background:linear-gradient(transparent 55%,var(--mark) 0);color:inherit}
 .orig a::after{content:" ↗"}
 .terms{display:flex;flex-wrap:wrap;gap:.375rem;align-items:center}
 .terms .k{flex-basis:100%;margin:0}
-.terms button{padding:.125rem .625rem;border-radius:999px;background:var(--wash);font-size:.8125rem}
-.terms button:hover{background:var(--line)}
+.terms a{padding:.125rem .625rem;border-radius:999px;background:var(--wash);font-size:.8125rem;text-decoration:none}
+.terms a:hover{background:var(--line)}
 .feature h4{font-size:1.25rem;line-height:1.4;letter-spacing:-.01em}
 .feature>p:not(.k){margin-top:.25rem;color:var(--muted)}
 .feature .open{display:inline-block;margin-top:.875rem;padding:.4rem .9rem;background:var(--ink);color:var(--bg);border-radius:6px;font-size:.875rem;font-weight:600;text-decoration:none}
@@ -1424,11 +1424,9 @@ html:not([data-palette]) :is(#top, #mast).mast :is(#find, .name time) {
 #notes .rel a,
 #bar button,
 .terms a,
-.terms button,
 .feature .open,
 .feature .fold,
-.cell .feature .open,
-#sheet .terms button {
+.cell .feature .open {
   border-radius: var(--small-radius);
 }
 #list #tools button {
@@ -1453,12 +1451,12 @@ html:not([data-palette]) :is(#top, #mast).mast :is(#find, .name time) {
   font-weight: 500;
 }
 #reader .terms a,
-#sheet .terms button {
+#sheet .terms a {
   background: var(--side);
   padding: 0.25rem 0.5rem;
 }
 #reader .terms a:hover,
-#sheet .terms button:hover {
+#sheet .terms a:hover {
   background: var(--sel);
 }
 #reader .ev blockquote,

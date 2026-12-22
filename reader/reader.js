@@ -531,10 +531,16 @@ function createTopicMap(atlas, open) {
   const atlas = $('#atlas')
   const topics = createTopicMap(atlas, open)
   const rows = $$('#list article')
+  const searchable = new Map(rows.map(r => [r, FAIX.fold(r.dataset.text)]))
   const ticks = new Map($$('a', track).map(a => [a.hash.slice(1), a]))
   const state = { q: '', sec: '', src: new Set(), own: false, id: '' }
   const READ = 'faix.reader.read'
   const reading = () => root.classList.contains('reading')
+  /* The story covers the list, so the list leaves the tab order while it is open. */
+  function setReading(on) {
+    root.classList.toggle('reading', on)
+    $('#list').inert = on
+  }
   const isView = id => id === 'graph' || id.startsWith('c-')
   let read = new Set()
   try { read = new Set(JSON.parse(localStorage.getItem(READ) || '[]')) } catch {}
@@ -568,22 +574,22 @@ function createTopicMap(atlas, open) {
 
   // Keep the guide in the paper index, outside the issue's 75 navigation ticks.
   const airr = $('#airr')
-  const paperText = airr.dataset.text + ' faix 原创 论文解读 ai 编程 订单排序 高价优先 低价优先 数学证明 coding'
+  const paperText = FAIX.fold(airr.dataset.text + ' faix 原创 论文解读 ai 编程 订单排序 高价优先 低价优先 数学证明 coding')
   function filter() {
-    const needle = state.q.trim().toLowerCase()
+    const needle = state.q.trim(), hit = FAIX.matcher(needle)
     for (const r of rows) {
       r.hidden = !(
         (!state.sec || r.dataset.sec === state.sec) &&
         (!state.src.size || state.src.has(r.dataset.src)) &&
         (!state.own || $('.feature', r)) &&
-        (!needle || r.dataset.text.includes(needle))
+        hit(searchable.get(r))
       )
       ticks.get(r.id).classList.toggle('off', r.hidden)
     }
     const filteredList = rows.some(r => r.hidden)
     $('#list').classList.toggle('filtered', filteredList)
     const paperHit = needle && (!state.src.size || state.src.has('论文')) &&
-      (!state.sec || state.sec === 'code') && paperText.includes(needle)
+      (!state.sec || state.sec === 'code') && hit(paperText)
     airr.hidden = !!needle && !paperHit
     if (paperHit) $('#head').after(airr)
     else if (airr.parentElement !== $('#papers')) $('#papers span').after(airr)
@@ -610,7 +616,7 @@ function createTopicMap(atlas, open) {
       x.title = word('清空筛选')+' (Esc)'
       x.setAttribute('aria-label',word('清空筛选'))
       x.onclick = () => refine(clear)
-      where.append([needle && `“${state.q.trim()}”`, [...state.src].map(word).join(t('、',', ')), state.own && word('原创'), n+t(' 篇',n===1?' story':' stories')].filter(Boolean).join(' · '), x)
+      where.append([needle && `“${needle}”`, [...state.src].map(word).join(t('、',', ')), state.own && word('原创'), n+t(' 篇',n===1?' story':' stories')].filter(Boolean).join(' · '), x)
     }
     if (q.value !== state.q) q.value = state.q
   }
@@ -626,6 +632,8 @@ function createTopicMap(atlas, open) {
   addEventListener('resize', fit)
 
   function frame(key, label) {
+    // Show the reader first: a hidden element ignores scrollTop.
+    setReading(true)
     $('#list article[aria-current]')?.removeAttribute('aria-current')
     $('#track .now')?.classList.remove('now')
     tabs(isView(key))
@@ -636,7 +644,49 @@ function createTopicMap(atlas, open) {
     reader.scrollTo({ top: 0, behavior: 'instant' })
   }
 
-  function show(id, { user = true, open = '', optsResume = null } = {}) {
+  /* Set the title after the history entry changes, or the entry being left takes it. */
+  const home = document.title
+  function entitle() {
+    const id = state.id, node = document.getElementById(id)
+    const name = !id ? '' : id === 'graph' ? t('主题图','Topics') : isView(id) ? $('h3',node).firstChild.textContent : $('h3',node).textContent
+    document.title = name ? name + ' · FAIX' : home
+  }
+
+  /* Move focus into the open story so the scroll keys work. A control in use keeps it. */
+  function attend() {
+    const at = document.activeElement
+    if ((at !== reader && reader.contains(at)) || $('#bar button:focus-visible:not(:disabled)')) return
+    reader.focus({ preventScroll: true })
+  }
+  /* Give focus back to the link that opened the item just closed, or else to one that names it. */
+  let clicked, opener
+  addEventListener('click', e => { clicked = e.target.closest?.('a') }, true)
+  function release(id) {
+    const at = document.activeElement
+    if (at !== document.body && !reader.contains(at) && !$('#bar').contains(at)) return
+    const links = $$('#press a[href^="#"], #list h3 a').filter(a => decodeURIComponent(a.hash.slice(1)) === id && a.checkVisibility())
+    const seen = a => { const r = a.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight }
+    const target = (opener?.id === id && opener.link.checkVisibility() && opener.link) || links.find(seen) || links[0] || (isView(id) ? $('#tograph') : null)
+    target?.focus({ preventScroll: true })
+  }
+
+  /* The place in a story, kept with its history entry for a reload or a return by a full page load. */
+  const position = () => ({ id: state.id, full: !!$('.full',doc), top: reader.scrollTop })
+  let settling
+  function keep() {
+    clearTimeout(settling)
+    if (!reading()) return
+    if (isView(state.id)) topics.save()
+    else history.replaceState({...history.state,place:position()}, '')
+  }
+  // A reload drops a state written during pagehide, so also save when scrolling stops.
+  addEventListener('pagehide', keep)
+  reader.addEventListener('scroll', () => {
+    clearTimeout(settling)
+    settling = setTimeout(keep, 150)
+  })
+
+  function show(id, { user = true, open = '', optsResume = null, place = null } = {}) {
     const row = document.getElementById(id)
     if (!row || row.hidden || !row.matches('#list article')) return false
     const all = visible(), i = all.indexOf(row), next = all[i + 1]
@@ -685,6 +735,10 @@ function createTopicMap(atlas, open) {
 
     $('#prev').disabled = i === 0
     $('#next').disabled = !next
+    if (!prior && place?.id === id) {
+      if (place.full) article($('.feature .open', doc))
+      reader.scrollTop = place.top
+    }
     if (open) {
       article($('.feature .open', doc))
       $('.full',doc)?.scrollIntoView({block:'start'})
@@ -725,7 +779,7 @@ function createTopicMap(atlas, open) {
     if (!copy) return
     const key = crypto.randomUUID()
     savedPages.set(key,{copy,id:state.id,top:reader.scrollTop,target})
-    history.replaceState({...history.state,resume:key},'')
+    history.replaceState({...history.state,resume:key,place:position()},'')
   }
   function returnLink() {
     $('#pos .return')?.remove()
@@ -741,17 +795,20 @@ function createTopicMap(atlas, open) {
 
   /* History: entering the reader and entering a view add an entry; stepping between items replaces it. */
   function open(id, opts) {
-    const from = state.id
-    if (isView(from) && reading()) topics.save()
+    const from = state.id, inside = reading()
+    if (isView(from) && inside) topics.save()
     if (!route(id, opts)) return
-    if (opts?.compare || !reading() || isView(id) || isView(from)) {
-      root.classList.add('reading')
+    if (!inside) opener = clicked && !reader.contains(clicked) && { id, link: clicked }
+    clicked = null
+    if (opts?.compare || !inside || isView(id) || isView(from)) {
       history.pushState({ depth: (history.state?.depth || 0) + 1,compare:!!opts?.compare,viaTopics:isView(from) && !isView(id),direct:history.state?.direct || (!!from && !history.state?.depth) }, '', url())
     } else {
-      const {resume,...current} = history.state || {}
+      const {resume,place,...current} = history.state || {}
       history.replaceState(current,'',url())
     }
     returnLink()
+    entitle()
+    attend()
   }
 
   let parked
@@ -760,10 +817,13 @@ function createTopicMap(atlas, open) {
     tip.hidden = true
     const depth = history.state?.depth
     if (depth && !soft && !history.state.direct) return history.go(-depth)
-    root.classList.remove('reading')
+    const id = state.id
+    setReading(false)
     tabs(false)
     state.id = ''
     history.replaceState(null, '', url())
+    entitle()
+    release(id)
   }
 
   function step(d) {
@@ -791,6 +851,8 @@ function createTopicMap(atlas, open) {
     }
     link.replaceWith(node)
     node.after(fold)
+    clearTimeout(settling)
+    settling = setTimeout(keep, 150)
     FEATURES[slug]?.(node)
   }
 
@@ -830,11 +892,11 @@ function createTopicMap(atlas, open) {
 
   /* Events */
   $('#list').addEventListener('click', ev => {
-    const link = ev.target.closest('#press a[data-story],#press a[data-feature]')
+    const link = ev.target.closest('#press a[href^="#"],#press a[data-feature]')
     if (link && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey) {
       ev.preventDefault()
       const feature = link.hasAttribute('data-feature')
-      const id = feature ? rows.find(r => $('.feature .open', r)?.href === link.href)?.id : link.hash.slice(1)
+      const id = feature ? rows.find(r => $('.feature .open', r)?.href === link.href)?.id : decodeURIComponent(link.hash.slice(1))
       if (id) {
         open(id, {open:feature})
         if (feature && link.pathname.endsWith('/batches/')) {
@@ -956,6 +1018,7 @@ function createTopicMap(atlas, open) {
   })
 
   function load() {
+    const left = reading() && state.id
     const p = new URLSearchParams(location.search)
     state.q = p.get('q') || ''
     state.sec = $(`#secs a[data-sec="${CSS.escape(p.get('s') || '')}"]`) ? p.get('s') || '' : ''
@@ -963,12 +1026,19 @@ function createTopicMap(atlas, open) {
     state.own = p.has('own')
     filter()
     const id = decodeURIComponent(location.hash.slice(1))
-    const ok = !!id && route(id,{optsResume:history.state?.resume})
-    root.classList.toggle('reading', ok)
+    const ok = !!id && route(id,{optsResume:history.state?.resume,place:history.state?.place})
+    setReading(ok)
     if (!ok) { state.id = ''; tabs(false) }
     returnLink()
+    entitle()
+    if (ok) attend()
+    else if (left) release(left)
   }
   addEventListener('popstate', load)
+  // The browser drops focus when it looks for the fragment, after a deep link has opened.
+  for (const type of ['load', 'hashchange']) addEventListener(type, () => setTimeout(() => {
+    if (reading() && document.activeElement === document.body) attend()
+  }, 0))
   // WebKit clears autocomplete=off inputs after pageshow on cache restoration.
   // Use the next task without dispatching input or resetting the scroll position.
   addEventListener('pageshow', event => {
@@ -982,6 +1052,7 @@ function createTopicMap(atlas, open) {
   })
   document.addEventListener('faix-language',()=>{
     filter()
+    entitle()
     if(!reading()) return
     if (isView(state.id)) {
       topics.enter(state.id, true)
@@ -1002,6 +1073,7 @@ function createTopicMap(atlas, open) {
     fit()
   })
   reader.hidden = false
+  reader.tabIndex = -1
   $('#tools').hidden = false
   paintRead()
   load()
@@ -1010,17 +1082,9 @@ function createTopicMap(atlas, open) {
 ;
 ;(() => {
   const $ = (selector) => document.querySelector(selector)
-  const agentFeed = $('#agentFeed')
-  const query = new URL(agentFeed.href).searchParams.get('q')
-  const count = [...document.querySelectorAll('#list article[id]')].filter(article =>
-    article.dataset.text.includes(query),
-  ).length
   const keys = JSON.parse($('#full-blind').content.querySelector('#answers').textContent)
-  const dots = Array.from({ length: 96 }, () => document.createElement('i'))
-  $('#points').append(...dots)
+  const dots = [...document.querySelectorAll('#points i')]
   function draw() {
-    agentFeed.textContent = FAIX.t(`全部 ${count} 篇 Agent 报道`, `All ${count} agent stories`) + ' →'
-
     const key = [$('#earlier'), $('#before')].map((input) => +input.checked).join('')
     const answers = keys[key].flat()
     dots.forEach((dot, i) => dot.classList.toggle('hit', !!answers[i]))
@@ -1028,16 +1092,8 @@ function createTopicMap(atlas, open) {
     $('.projection output').textContent = ($('#overlap').checked ? '29' : '14') + ' / 31'
   }
   $('#experiments').addEventListener('change', draw)
-  document.addEventListener('faix-language', draw)
   addEventListener('pageshow', draw)
   draw()
-  for (const el of document.querySelectorAll('#press [hidden]')) el.hidden = false
-  agentFeed.addEventListener('click', (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
-    e.preventDefault()
-    $('#q').value = query
-    $('#q').dispatchEvent(new Event('input', { bubbles: true }))
-  })
 })()
 
 // This marker belongs to one history entry, never to a tab, visitor or shared URL.
@@ -1335,3 +1391,59 @@ function createTopicMap(atlas, open) {
     true,
   )
 })()
+
+;
+;(() => {
+  const sections = document.querySelector('#head #secs')
+  if (!sections) return
+  const toggle = document.createElement('button')
+  toggle.type = 'button'
+  toggle.id = 'section-toggle'
+  toggle.setAttribute('aria-controls', 'secs')
+  toggle.setAttribute('aria-expanded', 'false')
+  sections.after(toggle)
+  function label() {
+    toggle.setAttribute('aria-label', document.documentElement.lang.startsWith('en') ? 'All sections' : '全部栏目')
+  }
+  label()
+  document.addEventListener('faix-language', label)
+  function reveal() {
+    if (!toggle.offsetWidth || toggle.getAttribute('aria-expanded') === 'true') return
+    const current = sections.querySelector('[aria-current]')
+    if (!current) return
+    const box = current.getBoundingClientRect()
+    const row = sections.getBoundingClientRect()
+    if (box.left < row.left || box.right > row.right - 16)
+      sections.scrollLeft += (box.left + box.right - row.left - row.right) / 2
+  }
+  function expand(open) {
+    toggle.setAttribute('aria-expanded', String(open))
+    if (!open) requestAnimationFrame(reveal)
+  }
+  toggle.onclick = () => expand(toggle.getAttribute('aria-expanded') !== 'true')
+  sections.addEventListener('click', e => {
+    if (e.target.closest('a')) expand(false)
+  })
+  sections.parentElement.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      expand(false)
+      toggle.focus()
+    }
+  })
+  new ResizeObserver(reveal).observe(sections)
+  new MutationObserver(reveal).observe(sections,{subtree:true,attributeFilter:['aria-current']})
+})()
+
+// The original reader has no compact search icon.
+const compactSearch = document.querySelector('#top:not(.mast) #q')
+if (compactSearch) {
+  const narrow = matchMedia('(max-width: 23rem)')
+  const hint = () => {
+    if (matchMedia('(max-width:45rem)').matches)
+      compactSearch.placeholder = narrow.matches && !compactSearch.matches(':focus') ? '搜索' : '搜索或提问'
+  }
+  narrow.addEventListener('change', hint)
+  compactSearch.addEventListener('focus', hint)
+  compactSearch.addEventListener('blur', hint)
+  hint()
+}

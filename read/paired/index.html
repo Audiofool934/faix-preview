@@ -6,9 +6,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="description" content="把同一模型的两份数学答卷按题号对齐。48 题丢分，42 题得分，最后只差了 6 题。抽查 20 题，怎样更容易发现退步？">
 <title>总分只差 6 题，换了对错的却有 90 题 · FAIX</title>
 <script src="../../reader/palette.js"></script>
-<link rel="stylesheet" href="read.css?v=5ad0f5b5b93e">
+<link rel="stylesheet" href="read.css?v=737e8151b975">
 <script defer src="../../today/today.js?v=0762348cbf47"></script>
 <script defer src="read.js?v=52761f46ef33"></script>
 <link rel="stylesheet" href="../../reader/reading.css">
@@ -78,7 +79,7 @@
 <p>这里的随机性只来自抽题。两份答卷都固定了。这条曲线描述的是一次抽查能发现什么，不能预测模型下次再做这套题会错在哪里。</p>
 </details>
 <p>下次重跑评测，除了总分，再存一份带题号的对错表。时间紧时，可以先看旧系统做对、用户又经常用到的那几道。打开其中一道新丢分的题，看看漏掉的是一个美元符号，还是题目最后问的那句话。</p>
-<p>如果手里只有两个总分，连逐题记录也拿不到，还能知道多少？我们对照了<a href="../sound/">一组有画面和没画面的听音实验</a>，算出了得分变化能落在多大的范围里。</p>
+<p>如果手里只有两个总分，连逐题记录也拿不到，还能知道多少？我们对照了<a href="../sound/">一组有画面和没画面的听音实验</a>，算出了由对变错的判断可能有多少次。</p>
 <section id="method">
 <h2>数据与方法</h2>
 <p>这次只复查了两份公开记录，没有重新运行模型。两份记录来自 2024 年 4 月 19 日，模型修订号相同，评测程序所记的提交号相同。逐题按问题全文配对，完整提示词和输入 token 都相同。A 记录的数值格式是 FP16，B 是 BF16。缺少同一格式下多次重复的对照，硬件和运行环境也可能有差异，无法把分歧归因于数值格式。</p>

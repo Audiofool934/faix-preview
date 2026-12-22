@@ -87,9 +87,6 @@ summary{cursor:pointer;color:var(--teal)}
 footer{max-width:38rem;justify-content:space-between;padding:1.5rem 0 4rem;border-top:1px solid var(--line);margin-top:2rem}
 @media(max-width:48rem){
  body{font-size:1.08rem;line-height:1.85}
- header{gap:.85rem;font-size:.92rem;padding:.92rem 0}
- header a:first-child{font-size:2rem}
- #theme button{width:2.2rem;height:2.2rem}
  h1{font-size:clamp(1.65rem,8.35vw,2.9rem);margin-top:2.2rem;line-height:1.35}
  h2{font-size:1.44rem;margin-top:2.5rem}
  .byline{font-size:.85rem;margin-bottom:1.6rem}
@@ -109,7 +106,6 @@ footer{max-width:38rem;justify-content:space-between;padding:1.5rem 0 4rem;borde
  figcaption{font-size:.875rem}
 }
 @media(max-width:30rem){
- header a:nth-child(3){display:none}
  #chance text{font-size:1.9rem}
  #chance>svg{padding-left:.75rem}
  .byline{font-size:.81rem;letter-spacing:-.03em}
@@ -119,4 +115,11 @@ footer{max-width:38rem;justify-content:space-between;padding:1.5rem 0 4rem;borde
  #sample,#theme,footer{display:none}
  figure,.cases,h1,h2{break-inside:avoid}
  h2{break-after:avoid}
+}
+
+@media screen and (max-width:48rem){
+ header{gap:clamp(.25rem,calc(10vw - 1.75rem),1rem);padding:.5rem 0;font-size:.9rem}
+ header a,footer a{display:inline-flex;align-items:center;justify-content:center;min-width:2.75rem;min-height:2.75rem}
+ header a:first-child{font-size:clamp(1.3rem,calc(16vw - 1.9rem),2rem)}
+ #theme button{width:2.75rem;height:2.75rem}
 }

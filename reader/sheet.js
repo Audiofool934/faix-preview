@@ -432,6 +432,7 @@ function fixedMap(sheet) {
   })
   document.body.append(ruler)
   const leaves = S.flatMap(s => s.leaves.map(l => l.el))
+  const searchable = new Map(leaves.map(el => [el, FAIX.fold(el.dataset.text)]))
 
   /* Layout. Sections and cells keep their order; weights decide the area.
      Each split cuts the longer side, so cells stay close to a readable shape. */
@@ -639,6 +640,8 @@ function fixedMap(sheet) {
         const el = l.el, on = s.live.includes(l)
         el.classList.toggle('nil', !on)
         el.tabIndex = on ? 0 : -1
+        if (el === current) { el.removeAttribute('role'); el.removeAttribute('aria-label') }
+        else { el.setAttribute('role', 'button'); el.setAttribute('aria-label', $('h3', el).textContent) }
         if (!on) continue
         const c = el.style
         c.left = px(l.x); c.top = px(l.y); c.width = px(l.wd); c.height = px(l.ht)
@@ -691,12 +694,15 @@ function fixedMap(sheet) {
     if (had && patch.id !== had) {
       positions.set(had, document.getElementById(had).scrollTop)
     }
-    if (patch.id && !had) history.replaceState({sheetY:sheet.scrollTop,cell:patch.id}, '')
+    if (patch.id && !had) history.replaceState({...history.state,sheetY:sheet.scrollTop,cell:patch.id}, '')
+    /* On a phone an open section replaces the section list, so Back returns to the list. */
+    const section = narrow() && patch.sec && !had && !state.sec && !state.q
     Object.assign(state, patch)
     if (!state.id) state.level = 0
     sheet.scrollTop = 0
     if (push) history.pushState({parent:had, depth: (history.state?.depth || 0) + 1 }, '', url())
-    else history.replaceState(state.id ? history.state : null, '', url())
+    else if (section) history.pushState({section:true}, '', url())
+    else history.replaceState(state.id ? history.state : history.state?.section ? {section:true} : null, '', url())
     render(had !== state.id)
   }
   function render(moved) {
@@ -706,10 +712,10 @@ function fixedMap(sheet) {
       resume.title = $('h3',document.getElementById(last.id)).textContent+' (V)'
       document.getElementById(last.id).classList.add('bookmark')
     } else $('.bookmark',sheet)?.classList.remove('bookmark')
-    const needle = state.q.trim().toLowerCase()
+    const needle = state.q.trim(), hit = FAIX.matcher(needle)
     let hits = 0
     for (const el of leaves) {
-      const out = !!needle && !el.dataset.text.includes(needle)
+      const out = !hit(searchable.get(el))
       el.classList.toggle('dim', out)
       if (!out) hits++
       el.classList.toggle('read', read.has(el.id))
@@ -748,6 +754,7 @@ function fixedMap(sheet) {
   function back() {
     if (state.level > 1) return set({ level: state.level - 1 })
     if (state.id) return history.state?.depth ? history.back() : set({ id: '' })
+    if (history.state?.section) return history.back()
     if (state.sec || state.q) set({ sec: '', q: '' })
   }
 
@@ -845,7 +852,9 @@ function fixedMap(sheet) {
       if (!sec) return
       tip.hidden = true
       const name = ev.target.closest('.head')
-      return set({ id: '', sec: name && !state.id && state.sec === sec ? '' : sec })
+      const shut = name && !state.id && state.sec === sec
+      if (shut && history.state?.section) return history.back()
+      return set({ id: '', sec: shut ? '' : sec })
     }
     if (el.classList.contains('focus')) {
       const act = ev.target.closest('.ctl button')?.dataset.act
@@ -863,8 +872,6 @@ function fixedMap(sheet) {
           return
         }
       }
-      const term = ev.target.closest('[data-term]')
-      if (term) return set({ id: '', sec: '', q: term.dataset.term })
       const open = ev.target.closest('.feature .open')
       if (open && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && article(open)) ev.preventDefault()
       return

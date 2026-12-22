@@ -63,10 +63,7 @@ footer{margin:3rem auto 2rem;padding-block:1rem;border-top:1px solid var(--rule)
 footer a:last-child{margin-left:auto}
 @media(max-width:40rem){
  body{font-size:1.085rem;line-height:1.84}
- header,footer{gap:.8rem;font-size:.91rem}
- header{padding:.75rem 0}
- header a:first-child{font-size:2rem}
- #theme button{width:2.1rem}
+ footer{gap:.8rem;font-size:.91rem}
  h1{font-size:clamp(1.9rem,8.4vw,2.3rem);margin-top:2rem}
  h2{font-size:1.45rem;margin-top:2rem}
  .byline{margin-block:.85rem 1.4rem;font-size:.85rem}
@@ -76,4 +73,17 @@ footer a:last-child{margin-left:auto}
  #result{font-size:1.12rem}
  #method{font-size:.98rem}
 }
-@media(max-width:22rem){header{gap:.6rem}header a:first-child{font-size:1.65rem}#theme button{width:1.9rem}}
+
+@media print{
+ fieldset,#theme,footer{display:none}
+ .track i,.grid i{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ figure{break-inside:avoid}
+ h2{break-after:avoid}
+}
+
+@media screen and (max-width:48rem){
+ header{gap:clamp(.25rem,calc(10vw - 1.75rem),1rem);padding:.5rem 0;font-size:.9rem}
+ header a,footer a{display:inline-flex;align-items:center;justify-content:center;min-width:2.75rem;min-height:2.75rem}
+ header a:first-child{font-size:clamp(1.3rem,calc(16vw - 1.9rem),2rem)}
+ #theme button{width:2.75rem;height:2.75rem}
+}

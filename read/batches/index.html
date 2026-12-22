@@ -6,10 +6,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="description" content="用作者公布的 GPU 耗时推算，拆批省下的 354 微秒，够抵掉一次交接吗？">
 <title>把 512 拆成两批，能省多少时间？ · FAIX</title>
 <script src="../../reader/palette.js"></script>
 <link rel="stylesheet" href="../../today/fonts.css?v=e891e6eda31b">
-<link rel="stylesheet" href="batch.css?v=09dd06683c01">
+<link rel="stylesheet" href="batch.css?v=f849f76f1360">
 <script defer src="../../today/today.js?v=0762348cbf47"></script>
 <script defer src="batch.js?v=c1792564513b"></script>
 <link rel="stylesheet" href="../../reader/reading.css">
@@ -53,7 +54,7 @@
 <p id="delay" hidden>斜线表示两批交接时，GPU 和 CPU 都在等待。</p>
 </figure>
 <h2>354 微秒够花吗？</h2>
-<p>先用原作者的假设，CPU 每整理 256 条花 400 微秒，交接不耗时。看初始状态的最后一行，两段橙色之间有一块空白。CPU 整理完前半批，还要等 1,163 微秒才能拿到后半批。真正和 GPU 重叠的工作只有 400 微秒。再扣掉 GPU 多花的 46 微秒，余下 354 微秒。</p>
+<p>先用原作者的假设，CPU 每整理 256 条花 400 微秒，交接不耗时。看初始状态的最后一行，CPU 的两段工作之间有一块空白。CPU 整理完前半批，还要等 1,163 微秒才能拿到后半批。真正和 GPU 重叠的工作只有 400 微秒。再扣掉 GPU 多花的 46 微秒，余下 354 微秒。</p>
 <p>这 354 微秒就是拆批能花的预算。假设前半批算完，GPU 和 CPU 都要等交接完成才能继续。交接花 300 微秒，拆批还快 54 微秒。花 400 微秒，拆批就慢了 46 微秒。如果程序规定结果全部到齐才能整理，连这段重叠也没了。</p>
 <p>再把 CPU 的活加重一些。每半批耗时超过 1,563 微秒后，第二批结果已经到了，CPU 却还在忙第一批。此时重叠的时间已经占满后半批的 1,563 微秒。扣掉 46 微秒，<strong>即使交接不耗时，拆批最多也只能省 1.517 毫秒。</strong></p>
 <h2>先看程序在哪儿等</h2>
