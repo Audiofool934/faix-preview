@@ -1,0 +1,3 @@
+/* The original board under the shared bar. */
+@media(max-width:52rem){.jump{padding-top:.5rem}}
+section{scroll-margin-top:var(--bar)}

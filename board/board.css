@@ -1,0 +1,96 @@
+:root {
+  --bg: var(--faix-bg, light-dark(#fff, #191919));
+  --ink: var(--faix-ink, light-dark(#1f1f1d, #e9e9e6));
+  --muted: var(--faix-muted, light-dark(#696966, #a5a5a0));
+  --line: var(--faix-line, light-dark(#dededb, #393938));
+  --side: var(--faix-side, light-dark(#f5f5f2, #262626));
+  --hover: var(--faix-hover, light-dark(#f1f1ee, #242424));
+  --accent: var(--faix-accent, light-dark(#b23c1c, #ff9c7a));
+  --sans: -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+  color-scheme: light dark;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 0.9375rem/1.55 var(--sans); font-variant-numeric: tabular-nums; text-spacing-trim: trim-start; -webkit-font-smoothing: antialiased }
+a { color: inherit }
+h1, h2, p, ol { margin: 0; padding: 0 }
+ol { list-style: none }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px }
+
+.mast { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 1.25rem; height: 3.25rem; padding: 0 1.5rem; background: var(--bg) }
+.mast .name { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; text-decoration: none }
+.mast time { flex: 1; font-size: 0.8125rem; color: var(--muted) }
+.tabs { display: flex; gap: 0.125rem; font-size: 0.8125rem; white-space: nowrap }
+.tabs a { padding: 0.2rem 0.625rem; border-radius: 6px; color: var(--muted); text-decoration: none }
+.tabs a:hover { color: var(--ink) }
+.tabs a[aria-current] { background: var(--hover); color: var(--ink); font-weight: 600 }
+#theme { display: flex; align-items: center }
+#theme #appearance { width: 1.75rem; height: 1.75rem }
+
+/* The Top 10 is the one tinted area. The other boards sit on the plain page. */
+#top10 { padding: 1.75rem 1.5rem 1.5rem; background: var(--side) }
+#top10 h2 { font-size: 1.5rem }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4rem }
+.wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 4rem; padding: 2.5rem 1.5rem 0 }
+.head { display: flex; align-items: baseline; gap: 0.75rem; padding: 0 0 0.75rem }
+h2 { font-size: 1.1875rem; line-height: 1.4; font-weight: 650; letter-spacing: -0.01em }
+.head p { flex: 1; font-size: 0.8125rem; color: var(--muted) }
+.head button, .acts button { font-size: 0.8125rem; color: var(--muted); white-space: nowrap }
+.head button:hover, .acts :is(button, a):hover { color: var(--ink) }
+html:not(.js) button { display: none }
+
+summary { cursor: pointer; list-style: none; border-radius: 6px }
+summary::-webkit-details-marker { display: none }
+li summary { display: grid; grid-template-columns: 2rem minmax(0, 1fr); padding: 0.625rem 0 }
+summary:hover .t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em }
+summary b { font-weight: 450; color: var(--muted) }
+.t { line-height: 1.45; text-wrap: pretty; overflow-wrap: anywhere }
+.m { grid-column: 2; margin-top: 0.125rem; font-size: 0.8125rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+#top10 .t { font-size: 1.0625rem; font-weight: 600 }
+#top10 summary b { font-size: 1.0625rem; line-height: 1.45 }
+#top10 ol:first-child li:nth-child(-n + 3) summary b { font-weight: 700; color: var(--accent) }
+.more > summary { padding: 0.625rem 0 0.625rem 2rem; font-size: 0.8125rem; color: var(--muted) }
+.more > summary::after { content: ' ↓' }
+.more[open] > summary::after { content: ' ↑' }
+.more > summary:hover { color: var(--ink) }
+.full { max-width: 42rem; padding: 0.25rem 0 1.25rem 2rem; font-size: 0.9375rem }
+.full p { overflow-wrap: anywhere; white-space: pre-line }
+.full .en-title { font-weight: 600 }
+.full .zh { margin-top: 0.75rem }
+.full .why { margin-top: 0.75rem; font-size: 0.8125rem; color: var(--muted) }
+.acts { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.75rem }
+.acts a { font-size: 0.8125rem; text-underline-offset: 0.2em; text-decoration-thickness: 1px }
+button.done { color: var(--accent) !important }
+
+.flow { padding: 3.5rem 1.5rem 0 }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 4rem }
+.flow li summary { grid-template-columns: minmax(0, 1fr) }
+.flow .m { grid-column: 1 }
+.flow .full { padding-left: 0 }
+footer { max-width: 60rem; padding: 3.5rem 1.5rem 3rem; font-size: 0.8125rem; line-height: 1.7; color: var(--muted) }
+footer p + p { margin-top: 0.5rem }
+
+@media (min-width: 120rem) { html { font-size: 112.5% } }
+@media (max-width: 80rem) { .wall, .pair, .trio { column-gap: 2.5rem } }
+@media (max-width: 62rem) {
+  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 3rem }
+  .trio { display: block }
+  /* Two across, so the third board and the stream fill the width. */
+  #zh { grid-column: 1 / -1 }
+  #zh ol, .trio ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem }
+}
+@media (max-width: 45rem) {
+  .mast { padding: 0 1rem; gap: 0.75rem }
+  .mast time { font-size: 0.75rem; line-height: 1.3; text-wrap: balance }
+  .tabs a:not([aria-current], .home) { display: none }
+  #top10 { padding: 1.25rem 1rem 1rem }
+  .pair, #zh ol, .trio ol { display: block }
+  .wall { display: block; padding: 2.5rem 1rem 0 }
+  .wall section + section { margin-top: 2.5rem }
+  .jump { display: flex; gap: 1.25rem; padding: 0 1rem 0.375rem; font-size: 0.875rem; overflow-x: auto; white-space: nowrap }
+  .jump a { padding: 0.375rem 0; color: var(--muted); text-decoration: none }
+  section { scroll-margin-top: 3.5rem }
+  .acts button, .acts a, .head button { padding: 0.5rem 0 }
+  .flow, footer { padding-inline: 1rem }
+}
+@media (min-width: 45.01rem) { .jump { display: none } }
