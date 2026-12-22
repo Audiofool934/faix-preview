@@ -49,7 +49,13 @@
   if (!Intl.Segmenter) return
   const cut = new Intl.Segmenter('zh', { granularity: 'word' })
   for (const phrase of document.querySelectorAll('#lead h1 span')) {
-    phrase.replaceChildren(...[...cut.segment(phrase.textContent)].map(({ segment, isWordLike }) => {
+    const words = []
+    for (const part of cut.segment(phrase.textContent)) {
+      // A particle stays with the word before it, so no line starts with one.
+      if (words.at(-1)?.isWordLike && /^[的了着过时里后]$/.test(part.segment)) words.at(-1).segment += part.segment
+      else words.push({ segment: part.segment, isWordLike: part.isWordLike })
+    }
+    phrase.replaceChildren(...words.map(({ segment, isWordLike }) => {
       if (!isWordLike) return segment
       const word = document.createElement('b')
       word.textContent = segment
