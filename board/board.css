@@ -121,3 +121,39 @@ html:not(.js) .topics, main [hidden] { display: none }
   #topic-board h2 { font-size: 1.25rem; overflow-wrap: anywhere; max-width: 100% }
   #topic-board .head p { order: 3; flex-basis: 100% }
 }
+
+.topic-bar { display:flex; border-bottom:1px solid var(--line); align-items:stretch }
+.topic-bar .topic-links { min-width:0; flex:1; border:0 }
+.topic-bar [data-do=add] { flex:none; font-size:.875rem; font-weight:550; color:var(--accent); padding:0 1.5rem 0 .875rem }
+.topic-bar [data-mine] { max-width:16rem; overflow:hidden; text-overflow:ellipsis; flex:none }
+.interest-tools:not([hidden]) { display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; align-items:baseline; padding:.75rem 1.5rem; font-size:.875rem }
+.interest-tools span { flex:1; min-width:12rem; overflow-wrap:anywhere; color:var(--muted) }
+.interest-tools button:hover, .topic-bar button:hover { text-decoration:underline; text-underline-offset:.25em }
+.interest-tools small:empty { display:none }
+.interest-tools small { color:var(--accent) }
+#topic-name { overflow-wrap:anywhere }
+.no-matches { color:var(--muted); grid-column:1/-1; padding:.875rem 0 }
+#interest-form { padding:0; background:var(--bg); color:var(--ink); border:1px solid var(--line); width:min(29rem,92vw); border-radius:1rem; max-height:90dvh }
+#interest-form::backdrop { background:rgba(0,0,0,.32) }
+#interest-form form { padding:1.4rem; font-size:.9rem }
+#interest-form label { display:block; margin:1rem 0 .4rem; font-weight:550 }
+#interest-form input:not([type=checkbox]), #interest-form textarea {
+  display:block; box-sizing:border-box; width:100%; font:400 1rem/1.5 var(--sans); margin-top:.35rem; padding:.55rem .7rem;
+  background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:.5rem; resize:vertical
+}
+#interest-form .pin { display:flex; align-items:center; gap:.5rem; font-weight:400 }
+#interest-form input[type=checkbox] { width:1rem; height:1rem; margin:0; accent-color:var(--accent) }
+#interest-form p { font-size:.8125rem; color:var(--muted); overflow-wrap:anywhere }
+#interest-form [role=alert],#interest-form [data-do=delete] { color:var(--accent) }
+#interest-form .matches:not(:empty) { margin-top:.875rem; padding:.75rem; background:var(--side); border-radius:.5rem }
+#interest-form .matches p { color:var(--ink); margin-top:.25rem }
+#interest-form .form-actions { display:flex; align-items:center; justify-content:flex-end; gap:1.3rem; margin-top:1.25rem }
+#interest-form [data-do=delete] { margin-right:auto }
+#interest-form [type=submit] { color:var(--bg); background:var(--ink); padding:.55rem .9rem; border-radius:.5rem }
+@media(max-width:52rem) {
+  .topic-bar [data-do=add] { font-size:.8125rem; padding:0 .875rem 0 .625rem; border-left:1px solid var(--line) }
+  .interest-tools:not([hidden]) { padding:.5rem 1rem; gap:.25rem 1rem }
+  .interest-tools span { flex-basis:100% }
+  .interest-tools button { padding:.375rem 0 }
+  #interest-form form { padding:1rem }
+}
