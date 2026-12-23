@@ -190,3 +190,20 @@ html:not(.js) .topics, main [hidden] { display: none }
     }
   }
 }
+
+#top10 .head #export-day { grid-area:1/1;justify-self:start;color:var(--accent);font-weight:600 }
+#daily { margin:auto; padding:0; width:min(44rem,95vw);max-height:90dvh;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:1rem;overscroll-behavior:contain }
+#daily::backdrop {background:#0007}
+#daily .bar {position:sticky;top:0;padding:1rem;background:var(--bg);border-bottom:1px solid var(--line)}
+#daily .tools {display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
+#daily button {padding:.5rem .7rem;border-radius:.5rem;font-size:.875rem;color:inherit;background:var(--side)}
+#daily button[aria-pressed=true] {background:var(--ink);color:var(--bg)}
+#daily .close {margin-left:auto}
+#daily .actions {margin-top:.7rem;color:var(--accent)}
+#daily .status {color:var(--muted);font-size:.8rem}
+#daily .content {padding:1.25rem;overflow-wrap:anywhere}
+#daily .cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.65rem;margin-top:1rem}
+#daily .cards button {padding:0;overflow:hidden}
+#daily canvas {display:block;width:100%;height:auto}
+#daily pre {white-space:pre-wrap;font:inherit;line-height:1.9}
+#daily a {color:var(--accent);text-decoration:underline}

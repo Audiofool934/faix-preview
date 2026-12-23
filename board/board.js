@@ -442,14 +442,14 @@ window.addEventListener('popstate', activateTopic)
 activateTopic()
 
 async function refresh() {
-  if (document.hidden || document.querySelector('#interest-form[open]') || !getSelection().isCollapsed) return
+  if (document.hidden || document.querySelector('dialog[open]') || !getSelection().isCollapsed) return
   try {
     const reply = await fetch(location.pathname, { cache: 'no-store' })
     if (!reply.ok) return
     const page = new DOMParser().parseFromString(await reply.text(), 'text/html')
     const next = page.querySelector('main')
     if (!next || next.dataset.built === main().dataset.built) return
-    if (document.querySelector('#interest-form[open]')) return
+    if (document.querySelector('dialog[open]')) return
     showTopic(next, new URL(location.href))
     for (const open of document.querySelectorAll('details[open]')) {
       const same = next.querySelector(`#${CSS.escape(open.id)}`)
@@ -468,3 +468,201 @@ async function refresh() {
 }
 setInterval(refresh, 5 * 60 * 1000)
 document.addEventListener('visibilitychange', refresh)
+
+
+// A single snapshot backs both exports, including downloads during a board refresh.
+;(() => {
+  const number = n => String(n).padStart(2, '0')
+  function card(item, index, day, total) {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1080
+    canvas.height = 1440
+    const c = canvas.getContext('2d')
+    const ink = '#192826', orange = '#bc4020'
+    const font = (size, weight) => {
+      c.font = weight + ' ' + size + 'px Arial,"PingFang SC","Microsoft YaHei",sans-serif'
+    }
+    function draw(text, x, y, size, weight, color, align = 'left') {
+      font(size, weight)
+      c.fillStyle = color
+      c.textAlign = align
+      c.fillText(text, x, y, 920)
+    }
+    function paragraph(text, y, space, max, weight, color) {
+      const tokens = text.match(/[a-z0-9][a-z0-9_.+-]*|\S|\s+/gi) || []
+      let size = max, lines
+      do {
+        font(size, weight)
+        lines = ['']
+        for (const token of tokens) {
+          const line = lines.at(-1)
+          if (line && c.measureText(line + token).width > 885 && !/^[，。；、！？）]/.test(token)) {
+            lines.push(token.trimStart())
+          } else lines[lines.length - 1] += token
+        }
+        if (lines.length * size * 1.38 <= space && (lines.length === 1 || lines.at(-1).trim().length > 1)) break
+        size -= 2
+      } while (size > 30)
+      const step = Math.min(size * 1.38, space / lines.length)
+      lines.forEach((line, i) => draw(line, 80, y + size + i * step, size, weight, color))
+    }
+    c.fillStyle = '#f8f6ed'
+    c.fillRect(0, 0, 1080, 1440)
+    draw('OScholar', 80, 118, 55, 700, ink)
+    draw(day.replaceAll('-', '.'), 1000, 116, 38, 500, ink, 'right')
+    c.fillStyle = ink
+    c.fillRect(80, 161, 920, 4)
+    draw(number(index), 66, 470, 340, 700, orange)
+    draw('每日 AI 热榜', 1000, 466, 46, 600, ink, 'right')
+    if (item.split) {
+      const pair = [item.title.slice(0, item.split), item.title.slice(item.split).trim()]
+      font(90, 700)
+      const size = Math.min(90, ...pair.map(line => 90 * 920 / c.measureText(line).width))
+      pair.forEach((line, i) => draw(line, 80, 625 + i * 122, size, 700, ink))
+    } else paragraph(item.title, 526, 335, 90, 700, ink)
+    c.fillStyle = orange
+    c.fillRect(80, 890, 86, 9)
+    paragraph(item.brief, 933, 337, 45, 400, ink)
+    c.fillStyle = ink
+    c.fillRect(80, 1300, 920, 2)
+    draw(item.by, 80, 1378, 36, 600, ink)
+    draw(number(index) + ' / ' + number(total), 1000, 1378, 36, 500, ink, 'right')
+    return canvas
+  }
+
+  // ZIP store mode. PNGs are compressed already, no library or remote upload needed.
+  async function archive(files) {
+    const local = [], directory = []
+    let offset = 0, length = 0
+    for (const [name, blob] of files) {
+      const data = new Uint8Array(await blob.arrayBuffer())
+      let crc = -1
+      for (const byte of data) {
+        crc ^= byte
+        for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0)
+      }
+      const label = new TextEncoder().encode(name)
+      const header = new DataView(new ArrayBuffer(30))
+      header.setUint32(0, 0x04034b50, true)
+      header.setUint16(4, 20, true)
+      header.setUint16(12, 33, true)
+      header.setUint32(14, ~crc, true)
+      header.setUint32(18, data.length, true)
+      header.setUint32(22, data.length, true)
+      header.setUint16(26, label.length, true)
+      const entry = new DataView(new ArrayBuffer(46))
+      entry.setUint32(0, 0x02014b50, true)
+      entry.setUint16(4, 20, true)
+      new Uint8Array(entry.buffer, 6).set(new Uint8Array(header.buffer, 4))
+      entry.setUint32(42, offset, true)
+      local.push(header, label, data)
+      directory.push(entry, label)
+      offset += 30 + label.length + data.length
+      length += 46 + label.length
+    }
+    const end = new DataView(new ArrayBuffer(22))
+    end.setUint32(0, 0x06054b50, true)
+    end.setUint16(8, files.length, true)
+    end.setUint16(10, files.length, true)
+    end.setUint32(12, length, true)
+    end.setUint32(16, offset, true)
+    return new Blob([...local, ...directory, end], {type:'application/zip'})
+  }
+
+  function save(name, blob) {
+    const a = document.createElement('a')
+    a.download = name
+    a.href = URL.createObjectURL(blob)
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+  }
+  function article(rows, day) {
+    const el = document.createElement('div')
+    function add(tag, value, css, url) {
+      const node = document.createElement(tag)
+      node.textContent = value
+      node.style.cssText = css
+      if (url && /^https:\/\/(x\.com|arxiv\.org)\//.test(url)) node.href = url
+      el.append(node)
+    }
+    add('h2', 'AI 每日热榜 · ' + day, 'font-size:22px;margin:0 0 12px')
+    rows.forEach(({title, brief, by, url, discussion, note}, i) => {
+      add('h3', number(i+1) + '  ' + title, 'font-size:18px;line-height:1.5;margin:24px 0 8px')
+      add('p', brief, 'font-size:16px;line-height:1.8;margin-bottom:8px')
+      add('a', by + ' 原文', 'font-size:14px', url)
+      if (discussion) add('a', ' · X 讨论', 'font-size:14px', discussion)
+      if (note) {
+        add('p', note.brief, 'margin:12px 0 6px;border-left:3px solid #ba582f;padding-left:12px;line-height:1.7;font-size:15px')
+        add('a', '@' + note.author + ' · ' + note.kind + (discussion ? '讨论帖' : '原帖') + '意译 · ' + note.likes + ' 赞（' + note.at + '）', 'font-size:13px', note.url)
+      }
+    })
+    return el
+  }
+
+  document.addEventListener('click', event => {
+    if (!event.target.closest('#export-day')) return
+    const rows = JSON.parse(document.querySelector('#edition').textContent)
+    const day = document.querySelector('main').dataset.day
+    const dialog = document.createElement('dialog')
+    dialog.id = 'daily'
+    dialog.setAttribute('aria-label', '导出每日热榜')
+    dialog.innerHTML = '<div class="bar"><div class="tools"><button>公众号</button><button>小红书</button><button class="close">关闭</button></div><div class="tools actions"><button></button><button></button><span class="status" role="status"></span></div></div><div class="content"></div>'
+    document.body.append(dialog)
+    const [wechat, red, close, copyBtn, download] = dialog.querySelectorAll('button')
+    const content = dialog.querySelector('.content'), status = dialog.querySelector('.status')
+    const png = canvas => new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject()))
+    const lines = rows.map((r,i) => number(i+1) + ' ' + r.title).join('\n')
+    const post = article(rows, day)
+    function switchTo(xhs) {
+      wechat.setAttribute('aria-pressed', !xhs)
+      red.setAttribute('aria-pressed', xhs)
+      copyBtn.textContent = xhs ? '复制文案' : '复制公众号稿'
+      download.textContent = xhs ? '下载图文包' : '下载 HTML'
+      status.textContent = xhs ? day + ' · 点击卡片可单独保存' : '发布前请核对原文和平台链接'
+      dialog.scrollTop = 0
+      const cards = []
+      if (xhs) {
+        const pre = document.createElement('pre'), grid = document.createElement('div')
+        pre.textContent = lines
+        grid.className = 'cards'
+        content.replaceChildren(pre, grid)
+        rows.forEach((r,i) => {
+          const btn = document.createElement('button'), canvas = card(r,i+1,day,rows.length)
+          cards.push(canvas)
+          btn.setAttribute('aria-label','下载第' + (i+1) + '张')
+          btn.append(canvas)
+          btn.onclick = async () => save(day + '-' + number(i+1) + '.png', await png(canvas))
+          grid.append(btn)
+        })
+      } else content.replaceChildren(post)
+      copyBtn.onclick = async () => {
+        const plain = xhs ? lines : Array.from(post.children, n => n.textContent + (n.href ? ' ' + n.href : '')).join('\n')
+        try {
+          if (xhs) await navigator.clipboard.writeText(plain)
+          else await navigator.clipboard.write([new ClipboardItem({
+            'text/plain': new Blob([plain], {type:'text/plain'}),
+            'text/html': new Blob([post.outerHTML], {type:'text/html'})
+          })])
+          status.textContent = '已复制'
+        } catch {
+          getSelection().selectAllChildren(content.firstChild)
+          status.textContent = '已选中，请手动复制'
+        }
+      }
+      download.onclick = async () => {
+        if (!xhs) return save(day + '-wechat.html', new Blob(['<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>OScholar ' + day + '</title><body style="max-width:680px;margin:auto;padding:20px">' + post.outerHTML], {type:'text/html'}))
+        try {
+          const files = [['caption.txt', new Blob([lines])]]
+          for (const [i,canvas] of cards.entries()) files.push([number(i+1)+'.png', await png(canvas)])
+          save(day + '-xiaohongshu.zip', await archive(files))
+        } catch { status.textContent = '打包失败，请单张保存' }
+      }
+    }
+    wechat.onclick = () => switchTo(false)
+    red.onclick = () => switchTo(true)
+    close.onclick = () => dialog.close()
+    dialog.onclose = () => dialog.remove()
+    switchTo(false)
+    dialog.showModal()
+  })
+})()
