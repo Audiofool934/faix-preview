@@ -1,4 +1,4 @@
-/* The top bar, shared by all five panels. It stays at the top while the page scrolls. */
+/* The top bar, shared by all six panels. It stays at the top while the page scrolls. */
 :root{--bar:4rem}
 .top-bar{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:0 1.5rem;height:var(--bar);padding:0 1.5rem;background:var(--bg);color:var(--ink);font:.8125rem/1.4 var(--sans);font-variant-numeric:tabular-nums}
 .top-bar .who{display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
@@ -15,5 +15,5 @@
 :root{--bar:6rem}
 .top-bar{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;gap:.375rem;padding:0 1rem}
 .top-bar .logo{font-size:1.375rem}.top-bar .data{grid-row:3;justify-self:start}:root:has(.data.late,.data button){--bar:7.5rem}
-.panels a{flex:1;padding:.375rem 0;text-align:center;font-size:.875rem}
+.panels a{flex:1;padding:.375rem 0;text-align:center;font-size:.8125rem}
 }
