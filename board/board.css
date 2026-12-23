@@ -55,6 +55,11 @@ summary b { font-weight: 450; color: var(--muted) }
 .more > summary:hover { color: var(--ink) }
 .full { max-width: 42rem; padding: 0.25rem 0 1.25rem 2rem; font-size: 0.9375rem }
 .full p { overflow-wrap: anywhere; white-space: pre-line }
+.digest strong { margin-right: 0.25rem; font-size: 0.8125rem; font-weight: 600 }
+.share { display: flex; flex-wrap: wrap; gap: 0 1rem; font-size: 0.8125rem; margin-bottom: 0.625rem }
+.share > * { padding: 0.5rem 0; text-decoration: underline; text-underline-offset: 0.2em }
+.share a { color: var(--muted) }
+html:not(.js) .share:not(:has(a)) { display: none }
 .full .en-title { font-weight: 600 }
 .full .zh { margin-top: 0.75rem }
 .full .why { margin-top: 0.75rem; font-size: 0.8125rem; color: var(--muted) }

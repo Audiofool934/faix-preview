@@ -23,23 +23,77 @@ async function copy(value) {
     box.style.cssText = 'position:fixed;opacity:0'
     document.body.append(box)
     box.select()
-    const ok = document.execCommand('copy')
-    box.remove()
-    return ok
+    try {
+      return document.execCommand('copy')
+    } catch {
+      return false
+    } finally {
+      box.remove()
+    }
   }
 }
+// A data URL keeps the image available when the recipient blocks remote images.
+async function inlinePhoto(url) {
+  const response = await fetch(url, { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(6000) })
+  if (!response.ok) throw new Error('Photo unavailable')
+  const blob = await response.blob()
+  if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(blob.type) || blob.size > 8 * 1024 * 1024) {
+    throw new Error('Unsupported photo')
+  }
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = reject
+    reader.readAsDataURL(blob)
+  })
+}
+
+async function copyDigest(item) {
+  const title = text(item, '.t')
+  const body = text(item, '.digest span') || text(item, '.zh')
+  const photo = item.querySelector('.photo')?.href
+  const source = link(item)
+  const plain = [title, body, source, photo].filter(Boolean).join('\n\n')
+  if (photo && navigator.clipboard?.write && window.ClipboardItem) {
+    try {
+      // Start the write in the click handler. Safari requires a live user gesture.
+      const html = inlinePhoto(photo).then(src => {
+        const heading = Object.assign(document.createElement('strong'), { textContent: title })
+        const paragraph = Object.assign(document.createElement('p'), { textContent: body })
+        const anchor = Object.assign(document.createElement('a'), { href: source, textContent: source })
+        const image = Object.assign(document.createElement('img'), { src, alt: '配图' })
+        return new Blob([heading.outerHTML, paragraph.outerHTML, anchor.outerHTML, '<br>', image.outerHTML], { type: 'text/html' })
+      })
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/plain': new Blob([plain], { type: 'text/plain' }),
+        'text/html': html
+      })])
+      return '已复制图文'
+    } catch {
+      // Cross-origin fetch or rich clipboard blocked. Keep a link to the image.
+    }
+  }
+  if (!await copy(plain)) return ''
+  return photo ? '已复制文字和图片链接' : '已复制摘要'
+}
+
 document.addEventListener('click', async (e) => {
   const button = e.target.closest('button[data-copy]')
   if (!button) return
   const form = button.dataset.copy
-  const ok = await copy(form === 'board' ? board(button.closest('section')) : line(button.closest('li'), form))
-  const label = (button.dataset.label ??= button.textContent)
-  button.textContent = ok ? '已复制' : '复制失败'
-  button.classList.toggle('done', ok)
+  const label = button.textContent
+  button.disabled = true
+  button.textContent = '复制中…'
+  const result = form === 'digest'
+    ? await copyDigest(button.closest('li'))
+    : await copy(form === 'board' ? board(button.closest('section')) : line(button.closest('li'), form)) && '已复制'
+  button.textContent = result || '复制失败'
+  button.classList.toggle('done', Boolean(result))
   setTimeout(() => {
+    button.disabled = false
     button.textContent = label
     button.classList.remove('done')
-  }, 1500)
+  }, 1800)
 })
 
 async function refresh() {
@@ -56,7 +110,9 @@ async function refresh() {
     }
     const y = scrollY
     main().replaceWith(next)
-    document.querySelector('.top-bar .data').replaceWith(page.querySelector('.top-bar .data'))
+    const stamp = '.top-bar .data, .top-bar .data'
+    const updated = page.querySelector(stamp)
+    if (updated) document.querySelector(stamp)?.replaceWith(updated)
     scrollTo(0, y)
   } catch {
     // Offline: keep the current boards and try again later.
