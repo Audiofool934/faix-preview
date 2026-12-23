@@ -1,0 +1,39 @@
+/* The big screen: what to publish today, X, new papers. Sizes follow the screen, so a television shows the same page larger. */
+.tri{--u:min(1vw,1.78vh);--dim:#a9a69c;--ink:#f1eee4;height:calc(100vh - var(--bar));display:grid;grid-template-columns:minmax(0,43fr) minmax(0,31fr) minmax(0,26fr);gap:0 calc(var(--u)*3);padding:calc(var(--u)*1) calc(var(--u)*2.5) calc(var(--u)*2);color:var(--ink)}
+html.dark .top-bar,html.dark body{background:#121211}
+.tri section{display:flex;flex-direction:column;min-width:0;min-height:0}
+.tri header{display:flex;align-items:baseline;justify-content:space-between;height:calc(var(--u)*4);flex:none}
+.tri h1,.tri h2{margin:0;font-size:max(1rem,calc(var(--u)*1.5));line-height:1.4;font-weight:500;letter-spacing:0;color:var(--dim)}
+.tri h3{margin:0;font-weight:600;text-wrap:pretty}
+.tri a{color:inherit;text-decoration:none}.tri a:hover h3,.tri h3 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.tri [data-full]{font-size:max(.8125rem,calc(var(--u)*.85));color:var(--dim)}.tri [data-full]:hover{color:var(--ink)}:fullscreen [data-full]{display:none}
+.tri .m{display:flex;gap:0 1em;font-size:max(.75rem,calc(var(--u)*.85));line-height:1.5;color:var(--dim)}.tri .m b{font-weight:500}
+.tri [lang=en]{color:var(--dim)}
+/* Today */
+.today ol{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.today li{display:grid;grid-template-columns:calc(var(--u)*2.6) minmax(0,1fr) auto;align-items:start}
+.today .n{text-align:left;font-size:calc(var(--u)*1.5);line-height:calc(var(--u)*2.9);color:var(--dim)}
+.today h3{font-size:calc(var(--u)*2.2);line-height:calc(var(--u)*2.9);letter-spacing:-.01em}
+.today p{margin-top:calc(var(--u)*.4);font-size:calc(var(--u)*1.3);line-height:1.55;color:#cfccc1;text-wrap:pretty}
+.today .mark{margin-left:1em;font-size:calc(var(--u)*1.3);line-height:calc(var(--u)*2.9);font-weight:600}
+.today .go .mark{color:#ffcf5c}.today :is(.done,.no) :is(h3,p,.mark){color:var(--dim)}
+/* X: one slow upward movement. Without a script, or with reduced motion, the list scrolls by hand. */
+.x .view{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
+.x li{padding-bottom:calc(var(--u)*1.9)}.x li a{display:block}
+.x h3{margin-top:.2em;font-size:calc(var(--u)*1.35);line-height:1.45}
+.x [lang=en]{margin-top:.2em;font-size:max(.75rem,calc(var(--u)*1));line-height:1.45}
+.x .run{overflow:hidden;mask-image:linear-gradient(transparent,#000 4%,#000 94%,transparent)}
+.run .belt{animation:up var(--time) linear infinite}.run:is(:hover,:focus-within) .belt{animation-play-state:paused}
+@keyframes up{to{transform:translateY(-50%)}}
+/* Papers */
+.papers ol{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.papers h3{font-size:calc(var(--u)*1.35);line-height:1.45}
+.papers [lang=en]{margin:.25em 0;font-size:max(.75rem,calc(var(--u)*.95));line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* Small windows: one column, in reading order. */
+@media(max-width:64rem){
+.tri{height:auto;display:block;max-width:40rem;margin:auto;padding:1rem 1rem 3rem}
+.tri section+section{margin-top:3rem}.tri header{height:auto;margin-bottom:1rem}.tri :is(h1,h2){font-size:1rem}[data-full]{display:none}
+.today ol,.papers ol{gap:1.5rem}.today li{grid-template-columns:1.75rem minmax(0,1fr) auto}
+.today .n,.today .mark{font-size:1rem;line-height:1.8rem}.today h3{font-size:1.25rem;line-height:1.8rem}.today p{margin-top:.125rem;font-size:.9375rem}
+.x li{padding-bottom:1.25rem}.x .view{overflow:visible}:is(.x,.papers) h3{font-size:1rem}:is(.x,.papers) [lang=en]{font-size:.875rem}
+}
