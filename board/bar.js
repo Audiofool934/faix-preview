@@ -1,4 +1,4 @@
-// The current time in Beijing, to the minute. The time of the data stands apart, at the right.
+// The current time in GMT+8, to the minute. The time of the data stands apart, at the right.
 const now = document.querySelector('.now')
 const clockFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 function tick() {
@@ -14,7 +14,7 @@ setInterval(tick, 1000)
 const data = document.querySelector('.data'), built = +data.dataset.at
 function late() {
   const hours = (Date.now() / 1000 - +document.querySelector('.data').dataset.at) / 3600
-  document.querySelector('.data').classList.toggle('late', hours > 2)
+  document.querySelector('.data').classList.toggle('late', hours > 26)
 }
 async function look() {
   if (document.hidden && !window.turnTo) return
