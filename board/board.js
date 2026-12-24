@@ -508,7 +508,7 @@ document.addEventListener('visibilitychange', refresh)
     }
     c.fillStyle = '#f8f6ed'
     c.fillRect(0, 0, 1080, 1440)
-    draw('OScholar', 80, 118, 55, 700, ink)
+    draw('Oscholar', 80, 118, 55, 700, ink)
     draw(day.replaceAll('-', '.'), 1000, 116, 38, 500, ink, 'right')
     c.fillStyle = ink
     c.fillRect(80, 161, 920, 4)
@@ -650,7 +650,7 @@ document.addEventListener('visibilitychange', refresh)
         }
       }
       download.onclick = async () => {
-        if (!xhs) return save(day + '-wechat.html', new Blob(['<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>OScholar ' + day + '</title><body style="max-width:680px;margin:auto;padding:20px">' + post.outerHTML], {type:'text/html'}))
+        if (!xhs) return save(day + '-wechat.html', new Blob(['<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Oscholar ' + day + '</title><body style="max-width:680px;margin:auto;padding:20px">' + post.outerHTML], {type:'text/html'}))
         try {
           const files = [['caption.txt', new Blob([lines])]]
           for (const [i,canvas] of cards.entries()) files.push([number(i+1)+'.png', await png(canvas)])
