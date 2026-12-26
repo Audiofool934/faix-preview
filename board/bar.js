@@ -14,7 +14,7 @@ setInterval(tick, 1000)
 const data = document.querySelector('.data'), built = +data.dataset.at
 function late() {
   const hours = (Date.now() / 1000 - +document.querySelector('.data').dataset.at) / 3600
-  document.querySelector('.data').classList.toggle('late', hours > 26)
+  document.querySelector('.data').classList.toggle('late', hours > 14)
 }
 async function look() {
   if (document.hidden && !window.turnTo) return
