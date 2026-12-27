@@ -284,7 +284,15 @@ const interests = (() => {
 const main = () => document.querySelector('main')
 // innerText is empty inside a closed row, so read the source text instead.
 const text = (item, part) => item.querySelector(part)?.textContent.trim() ?? ''
-const link = (item) => item.querySelector('.acts a').href
+function sources(item) {
+  const original = item.querySelector('.acts a').href
+  const author = item.querySelector('a[data-author-post]')
+  if (!author) return [['', original]]
+  return author.dataset.authorPost === 'post'
+    ? [['作者帖 ', author.href], ['解读 ', original]]
+    : [['作者帖 ', author.href], ['论文 ', original]]
+}
+const link = (item) => sources(item).map(([label, url]) => label + url).join('\n')
 
 function line(item, form) {
   const zh = [text(item, '.t'), text(item, '.zh')].filter(Boolean).join('\n')
@@ -292,7 +300,10 @@ function line(item, form) {
   return [...(form === 'zh' ? [zh] : form === 'en' ? [en] : [en, zh]), link(item)].join('\n\n')
 }
 function board(section) {
-  const rows = [...section.querySelectorAll('li')].filter(x => x.querySelector('.acts a')).map((x, i) => `${i + 1}. ${text(x, '.t')}\n${link(x)}`)
+  const rows = [...section.querySelectorAll('li')].filter(x => x.querySelector('.acts a')).map((x, i) => {
+    const primary = x.querySelector('[data-author-post="post"]') || x.querySelector('.acts a')
+    return `${i + 1}. ${text(x, '.t')}\n${primary.href}`
+  })
   return `${section.querySelector('h2').innerText} · ${main().dataset.day}\n\n${rows.join('\n\n')}`
 }
 async function copy(value) {
@@ -345,9 +356,10 @@ async function copyDigest(item) {
       const html = inlinePhoto(photo).then(src => {
         const heading = Object.assign(document.createElement('strong'), { textContent: title })
         const paragraph = Object.assign(document.createElement('p'), { textContent: body })
-        const anchor = Object.assign(document.createElement('a'), { href: source, textContent: source })
+        const anchors = sources(item).map(([label, href]) => label +
+          Object.assign(document.createElement('a'), { href, textContent: href }).outerHTML)
         const image = Object.assign(document.createElement('img'), { src, alt: '配图' })
-        return new Blob([heading.outerHTML, paragraph.outerHTML, anchor.outerHTML, '<br>', image.outerHTML], { type: 'text/html' })
+        return new Blob([heading.outerHTML, paragraph.outerHTML, anchors.join('<br>'), '<br>', image.outerHTML], { type: 'text/html' })
       })
       await navigator.clipboard.write([new ClipboardItem({
         'text/plain': new Blob([plain], { type: 'text/plain' }),
@@ -650,10 +662,13 @@ document.addEventListener('visibilitychange', refresh)
     byline.querySelector('.reply-count')?.remove()
     const body = row.querySelector('.full').cloneNode(true)
     const actions = body.querySelector('.acts')
+    const primary = actions.querySelector('[data-author-post="post"]')
+    if (primary) byline.replaceChildren(primary)
     const copies = document.createElement('div')
     copies.className = 'reader-copy'
     for (const button of actions.querySelectorAll('button')) copies.append(button)
     for (const a of body.querySelectorAll('a')) a.target = '_blank'
+    if (primary) primary.target = '_blank'
     const meta = document.createElement('div')
     meta.className = 'reader-meta'
     meta.append(byline, actions)

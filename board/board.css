@@ -333,7 +333,7 @@ html[data-theme="dark"] #board-reader::backdrop { background: rgb(0 0 0 / 64%) }
 #board-reader svg { width: 1.25rem; height: 1.25rem; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; fill: none }
 @media (hover: hover) {
   #board-reader .reader-bar button:enabled:hover { background: var(--hover) }
-  #board-reader :is(.acts, .share, .reader-copy, .reply) :is(a, button):hover { color: var(--ink); text-decoration: underline }
+  #board-reader :is(.reader-meta, .share, .reader-copy, .reply) :is(a, button):hover { color: var(--ink); text-decoration: underline }
 }
 #board-reader :focus-visible { outline-offset: -2px }
 #board-reader .reader-scroll {
@@ -375,7 +375,7 @@ html[data-theme="dark"] #board-reader::backdrop { background: rgb(0 0 0 / 64%) }
 #board-reader .reader-byline { min-width: 0 }
 #board-reader .reader-byline span { display: inline-block; max-width: 100% }
 #board-reader .acts { margin: 0 }
-#board-reader .acts a, #board-reader .share :is(a,button), #board-reader .reader-copy button {
+#board-reader .reader-meta a, #board-reader .share :is(a,button), #board-reader .reader-copy button {
   color: var(--muted);
   font-size: .875rem;
   font-weight: 450;
@@ -384,7 +384,9 @@ html[data-theme="dark"] #board-reader::backdrop { background: rgb(0 0 0 / 64%) }
   text-decoration: none;
   text-underline-offset: .2em;
 }
-#board-reader .acts a::after { content: " ↗"; font-size: .8em }
+#board-reader .reader-meta a::after { content: " ↗"; font-size: .8em }
+#board-reader .reader-meta [data-author-post] { color: var(--ink); display: inline-block }
+#board-reader .reader-meta .source-likes { margin-inline-start: -.65rem }
 #board-reader .full { max-width: none; padding: 0; font-size: inherit }
 #board-reader .digest { text-wrap: pretty }
 #board-reader .digest strong { display: none }
@@ -430,6 +432,7 @@ html[data-theme="dark"] #board-reader::backdrop { background: rgb(0 0 0 / 64%) }
 }
 @media (max-width: 32rem) {
   #board-reader .reader-meta { display: block }
+  #board-reader .reader-meta:has(.reader-byline [data-author-post]) { display: flex }
   #board-reader .reader-meta:has(.acts) { margin-bottom: .625rem }
 }
 @container reading (width < 33rem) {
