@@ -191,6 +191,19 @@ html:not(.js) .topics, main [hidden] { display: none }
   }
 }
 
+/* Keep the ranking title intact when the controls need a separate row. */
+@media (max-width:45rem) {
+  #top10 { container: top-ranking / inline-size }
+  @container top-ranking (width < 16rem) {
+    #top10 .head { display:flex; flex-wrap:wrap; justify-content:space-between }
+    #top10 .head h2, #top10 .head p { flex-basis:100%; max-width:100% }
+  }
+}
+@media (max-width:52rem) {
+  .interest-tools span { min-width:0 }
+  #interest-form .form-actions { flex-wrap:wrap; row-gap:.5rem }
+}
+
 #top10 .head #export-day { grid-area:1/1;justify-self:start;color:var(--accent);font-weight:600 }
 #daily { margin:auto; padding:0; width:min(44rem,95vw);max-height:90dvh;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:1rem;overscroll-behavior:contain }
 #daily::backdrop {background:#0007}

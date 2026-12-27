@@ -36,3 +36,7 @@
 .today .n,.today .mark{font-size:1rem;line-height:1.8rem}.today h3{font-size:1.25rem;line-height:1.8rem}.today p{margin-top:.125rem;font-size:.9375rem}
 .x li{padding-bottom:1.25rem}.x .view{overflow:visible}:is(.x,.papers) h3{font-size:1rem}:is(.x,.papers) [lang=en]{font-size:.875rem}
 }
+@media(max-width:64rem) {
+  .tri { overflow-wrap:anywhere }
+  .tri .m { flex-wrap:wrap }
+}

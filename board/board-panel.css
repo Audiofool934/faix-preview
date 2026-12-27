@@ -1,3 +1,11 @@
 /* The original board under the shared bar. */
 @media(max-width:52rem){.jump{padding-top:.5rem}}
 section{scroll-margin-top:var(--bar)}
+/* When the export controls fill the dialog, let them scroll with the draft. */
+#daily { container: export-preview / inline-size }
+@container export-preview (width < 16rem) {
+  #daily .bar { position:static; padding:.5rem }
+  #daily .content { padding:.75rem }
+}
+#top10 details { scroll-margin-top: calc(var(--bar) + .5rem) }
+#top10 details:target > summary { box-shadow: inset 3px 0 currentColor }

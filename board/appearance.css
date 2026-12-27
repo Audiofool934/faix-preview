@@ -35,7 +35,7 @@
   margin: 0;
   width: min(19rem, calc(100vw - 1.25rem));
   max-height: calc(100dvh - var(--panel-top, var(--mast-h)) - 1rem);
-  padding: 1rem;
+  padding: min(1rem, 4vw);
   background: var(--faix-bg);
   border: 0;
   border-radius: 0.65rem;
@@ -75,7 +75,7 @@
 }
 #appearance-menu .swatches {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(max(27%, 3.5rem), 1fr));
   gap: 0.75rem 0.6rem;
 }
 #appearance-menu button {
@@ -132,6 +132,9 @@
   color: var(--faix-accent);
 }
 #appearance-menu .tone {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+  padding-block: 0.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -140,6 +143,7 @@
 #appearance-menu label {
   display: flex;
   flex: 1;
+  white-space: nowrap;
   align-items: center;
   gap: 0.65rem;
   cursor: pointer;

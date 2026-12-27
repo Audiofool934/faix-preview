@@ -93,3 +93,15 @@ textarea{display:block;width:100%;min-height:8rem;max-height:calc(100vh - 13rem)
 .gap,.early{padding:1.25rem 1rem 0}.gap li{grid-template-columns:minmax(0,1fr) auto;padding:.625rem 0 .25rem}.gap li .strip{grid-column:1/-1;grid-row:2;height:3rem}.axis{grid-template-columns:1fr;top:var(--bar)}.axis>span{display:none}.miss{grid-column:1/-1;margin:0 0 .5rem}
 .bets li{grid-template-columns:minmax(0,1fr) auto;gap:.25rem 1rem}.bets .bar{grid-column:1/-1;grid-row:2}
 }
+@media(max-width:52rem) {
+  main { overflow-wrap:anywhere }
+  .tabs, .do { flex-wrap:wrap }
+}
+@media (52rem < width <= 82rem) {
+  .desk { grid-template-columns:min(22rem,40%) minmax(0,1fr) }
+  .cases { padding-inline:min(2.5rem,4vw) }
+  .marks, .tabs, .do { flex-wrap:wrap }
+  .case { overflow-wrap:anywhere }
+  .gap li, .axis { grid-template-columns:min(19rem,32%) minmax(0,1fr) min(7rem,21%); column-gap:min(2rem,3vw) }
+  .bets li { grid-template-columns:minmax(0,1fr) min(16rem,33%) min(7.5rem,25%); column-gap:min(2rem,3vw) }
+}

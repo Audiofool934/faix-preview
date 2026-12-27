@@ -5,17 +5,40 @@ function fill(t, text) {
   t.replaceChildren(...text.split('\n\n').flatMap((x, i) => i ? ['\n', Object.assign(document.createElement('span'), { className: 'gap', textContent: '\n' }), x] : [x]))
 }
 // Text that an editor changed on the desk is the text to copy here too.
-try {
-  const own = JSON.parse(localStorage.getItem(DRAFTS)) ?? {}
-  stories.forEach((s) => qq('.text', s).forEach((t) => { const mine = own[s.dataset.key + '/' + t.dataset.form]; if (mine !== undefined) fill(t, mine) }))
-} catch {}
+const originals = new Map(qq('.story .text').map(t => [t, t.textContent]))
+function syncDrafts() {
+  let own
+  try { own = JSON.parse(localStorage.getItem(DRAFTS)) ?? {} } catch { return }
+  for (const story of stories) {
+    for (const t of qq('.text', story)) {
+      const key = story.dataset.key + '/' + t.dataset.form
+      const mine = own[key]
+      const source = originals.get(t)
+      t.toggleAttribute('data-stale', typeof mine === 'string' && mine !== source && own['source:' + key] !== source)
+      const text = typeof mine === 'string' ? mine : originals.get(t)
+      if (t.textContent !== text) fill(t, text)
+    }
+    fit(story)
+  }
+}
+addEventListener('storage', e => { if (e.key === DRAFTS || e.key === null) syncDrafts() })
+addEventListener('pageshow', syncDrafts)
+syncDrafts()
 async function copy(text, button) {
   const name = button.dataset.name ??= button.textContent
-  try { await navigator.clipboard.writeText(text); button.textContent = '已复制' } catch { button.textContent = '没复制成' }
+  button.textContent = await copyDraftText(text) ? '已复制' : '没复制成'
   clearTimeout(button.timer); button.timer = setTimeout(() => { button.textContent = name }, 1600)
 }
 function fit(s) {
   const d = q('.draft', s), t = q('.text:not([hidden])', s), more = q('.more', s)
+  let notice = q('.revision', s)
+  if (t.hasAttribute('data-stale') && !notice) {
+    notice = document.createElement('a')
+    notice.className = 'revision'
+    notice.href = q('h2 a', s).href
+    notice.textContent = '编辑稿版本待核对，去选题台查看原稿'
+    q('.tabs', d).after(notice)
+  } else if (!t.hasAttribute('data-stale')) notice?.remove()
   more.hidden = !d.classList.contains('open') && t.scrollHeight <= t.clientHeight + 2
   more.textContent = d.classList.contains('open') ? '收起' : '展开全文'
 }
@@ -33,9 +56,18 @@ stories.forEach((s) => {
     qq('.text', s).forEach((t) => { t.hidden = t.dataset.form !== b.dataset.tab }); fit(s)
   })
   q('.more', s).onclick = () => { q('.draft', s).classList.toggle('open'); fit(s) }
-  q('.copy', s).onclick = (e) => copy(q('.text:not([hidden])', s).textContent, e.currentTarget)
-  q('.done', s).onclick = () => { setMark(s.dataset.key, 'done'); count() }
+  q('.copy', s).onclick = (e) => { syncDrafts(); copy(q('.text:not([hidden])', s).textContent, e.currentTarget) }
+  q('.done', s).onclick = () => {
+    const ok = setMark(s.dataset.key, 'done')
+    count()
+    if (!ok) q('.done', s).textContent = '标记未保存，请重试'
+  }
   fit(s)
 })
-if (q('.copy-all')) q('.copy-all').onclick = (e) => copy(stories.map((s) => q('[data-form=group]', s).textContent).join('\n\n'), e.currentTarget)
+if (q('.copy-all')) q('.copy-all').onclick = (e) => {
+  syncDrafts()
+  const fields = stories.map(s => q('[data-form=group]', s))
+  const text = fields.map(t => t.textContent).join('\n\n')
+  if (confirmGroupCopy(fields)) copy(text, e.currentTarget)
+}
 addEventListener('storage', count); addEventListener('resize', () => stories.forEach(fit)); count()

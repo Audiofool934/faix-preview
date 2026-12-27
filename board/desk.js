@@ -4,17 +4,65 @@ let current
 // An event that was merged into another one keeps its old link.
 const ALIAS = JSON.parse($('#alias').textContent)
 const DRAFTS = 'faix-board-lab-drafts'
-const saved = () => { try { return JSON.parse(localStorage.getItem(DRAFTS)) ?? {} } catch { return {} } }
-const slot = (t) => t.closest('.case').id + '/' + t.dataset.form
-{
-  const all = saved()
-  $$('textarea').forEach((t) => { if (slot(t) in all) t.value = all[slot(t)] })
+function saved() {
+  const all = JSON.parse(localStorage.getItem(DRAFTS) ?? '{}')
+  if (!all || typeof all !== 'object' || Array.isArray(all)) throw Error('草稿格式异常')
+  return all
 }
-function keep(t) {
-  const all = saved()
-  if (t.value === t.defaultValue) delete all[slot(t)]
-  else all[slot(t)] = t.value
-  try { localStorage.setItem(DRAFTS, JSON.stringify(all)); return true } catch { return false }
+const slot = (t) => t.closest('.case').id + '/' + t.dataset.form
+const unsaved = new Set()
+const composing = new Map()
+// Keep old clients' string values. Store the source in the same atomic write.
+function revision(t, all) {
+  const key = slot(t)
+  const source = all['source:' + key]
+  const changed = typeof all[key] === 'string' && all[key] !== t.defaultValue
+  t.toggleAttribute('data-stale', changed && source !== t.defaultValue)
+  t.toggleAttribute('data-legacy', typeof source !== 'string')
+}
+function syncDrafts() {
+  let all
+  try { all = saved() } catch { return }
+  for (const t of $$('.case textarea[data-form]')) {
+    if (unsaved.has(t) || composing.has(t)) continue
+    revision(t, all)
+    const value = all[slot(t)]
+    const next = typeof value === 'string' ? value : t.defaultValue
+    if (t.value !== next) t.value = next
+  }
+  if (current) count()
+}
+// Keep in-progress IME text out of the saved draft and other tabs.
+document.addEventListener('compositionstart', ({target: t}) => {
+  if (t.matches('.case textarea[data-form]')) composing.set(t, t.value)
+})
+document.addEventListener('compositionend', ({target: t}) => {
+  if (!composing.has(t)) return
+  const before = composing.get(t)
+  composing.delete(t)
+  if (t.value !== before) keep(t)
+  else syncDrafts()
+  count()
+})
+syncDrafts()
+addEventListener('beforeunload', e => {
+  if (unsaved.size || composing.size) { e.preventDefault(); e.returnValue = '' }
+})
+function keep(t, reviewed = false) {
+  try {
+    const all = saved()
+    const key = slot(t)
+    if (t.value === t.defaultValue) {
+      delete all[key]
+      delete all['source:' + key]
+    } else {
+      if (reviewed || typeof all[key] !== 'string') all['source:' + key] = t.defaultValue
+      all[key] = t.value
+    }
+    localStorage.setItem(DRAFTS, JSON.stringify(all))
+    revision(t, all)
+    unsaved.delete(t)
+  } catch { unsaved.add(t) }
 }
 
 function show(key, move = true) {
@@ -49,31 +97,61 @@ function paint() {
 }
 function mark(value, on = current) {
   const said = $('.said', on)
-  if (!setMark(on.id, value)) return void (said.textContent = '浏览器不让保存')
+  if (!setMark(on.id, value)) {
+    const status = on.getClientRects().length ? said : $('.count span')
+    status.textContent = '浏览器不让保存，标记未更改'
+    return
+  }
   paint()
   said.textContent = marks()[on.id] ? '' : '已取消标记'
   clearTimeout(said.timer)
   said.timer = setTimeout(() => (said.textContent = ''), 2500)
 }
-async function put(text, b, fallback) {
-  let ok = true
-  try { await navigator.clipboard.writeText(text) } catch { fallback.select(); ok = document.execCommand('copy') }
-  const was = b.textContent
+async function put(text, b) {
+  const ok = await copyDraftText(text)
+  const was = b.dataset.copyLabel ??= b.textContent
   b.textContent = ok ? '已复制' : '复制失败，请手动选择'
-  setTimeout(() => { b.textContent = was; paint() }, 1500)
+  clearTimeout(b.copyTimer)
+  b.copyTimer = setTimeout(() => { b.textContent = was; paint() }, 1500)
 }
 function digest(b) {
+  syncDrafts()
   const all = marks()
-  const rows = links.filter((a) => all[a.dataset.key]?.mark === 'go').map((a, i) => `${i + 1}. ${$('textarea[data-form=group]', document.getElementById(a.dataset.key)).value}`)
-  put(rows.join('\n\n'), b, area())
+  const fields = links.filter(a => all[a.dataset.key]?.mark === 'go')
+    .map(a => $('textarea[data-form=group]', document.getElementById(a.dataset.key)))
+  if (!fields.length) { paint(); return }
+  const rows = fields.map((t, i) => `${i + 1}. ${t.value}`)
+  if (confirmGroupCopy(fields)) put(rows.join('\n\n'), b)
 }
 function area() { return $('textarea:not([data-off])', current) }
+function compareSource(t) {
+  let details = $('.revision', current)
+  if (!t.hasAttribute('data-stale')) { details?.remove(); return }
+  if (details?.dataset.form === t.dataset.form) return
+  details?.remove()
+  details = document.createElement('details')
+  details.className = 'revision'
+  details.dataset.form = t.dataset.form
+  const summary = document.createElement('summary')
+  summary.textContent = t.hasAttribute('data-legacy') ? '旧草稿，请对照当前原稿' : '原稿有更新，请对照编辑稿'
+  const body = document.createElement('p')
+  body.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere'
+  body.textContent = t.defaultValue
+  const confirm = document.createElement('button')
+  confirm.type = 'button'
+  confirm.style.textDecoration = 'underline'
+  confirm.textContent = '已核对，保留编辑稿'
+  confirm.onclick = () => { keep(t, true); count() }
+  details.append(summary, body, confirm)
+  $('.draft .tabs', current).after(details)
+}
 function count() {
   const t = area(), changed = t.value !== t.defaultValue
-  $('.size', current).textContent = `${[...t.value.replace(/https?:\S+/g, '').replace(/\s/g, '')].length} 字${changed ? '，已改，已保存' : ''}`
+  compareSource(t)
+  $('.size', current).textContent = `${[...t.value.replace(/https?:\S+/g, '').replace(/\s/g, '')].length} 字${composing.has(t) ? '，输入中，尚未保存' : unsaved.has(t) ? '，未保存，请先复制备份' : changed ? '，已改，已保存' : ''}`
   $('.reset', current).hidden = !changed
 }
-function copy() { const b = $('.copy', current); if (b.textContent === '复制') put(area().value, b, area()) }
+function copy() { const b = $('.copy', current); if (b.textContent === '复制') put(area().value, b) }
 function go() {
   let key = location.hash.slice(1)
   key = ALIAS[key] ?? key
@@ -86,7 +164,7 @@ function go() {
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button')
   if (!b) return
-  if (b.dataset.text) put(b.dataset.text, b, { select() { getSelection().selectAllChildren(b.closest('details')) } })
+  if (b.dataset.text) put(b.dataset.text, b)
   else if (b.dataset.mark) mark(b.dataset.mark, b.closest('.case'))
   else if (b.classList.contains('tray')) digest(b)
   else if (b.classList.contains('reset')) { const t = area(); t.value = t.defaultValue; keep(t); count() }
@@ -97,15 +175,38 @@ document.addEventListener('click', (e) => {
   } else if ('copy' in b.dataset) copy()
   else if (b.classList.contains('back')) { history.replaceState(null, '', location.pathname); document.body.classList.remove('open'); $(`.list a[data-key="${current.id}"]`).scrollIntoView({ block: 'center' }) }
 })
-document.addEventListener('input', (e) => { const ok = keep(e.target); count(); if (!ok) $('.size', current).textContent = '已改，但浏览器不让保存' })
+document.addEventListener('input', ({target: t}) => {
+  if (!t.matches('.case textarea[data-form]')) return
+  if (!composing.has(t)) keep(t)
+  count()
+})
 document.addEventListener('keydown', (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey || e.target.matches('textarea')) return
+  if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey ||
+      e.target.isContentEditable || e.target.closest('input, textarea, select')) return
   const k = e.key.toLowerCase()
+  const row = e.target.closest('.list a[data-key]')
+  const key = row?.dataset.key ?? current?.id
+  if (!key) return
+  const listOnly = narrow.matches && !document.body.classList.contains('open')
   if (k === 'j' || k === 'k') {
-    const n = links.findIndex((a) => a.dataset.key === current.id) + (k === 'j' ? 1 : -1)
-    if (links[n]) { history.replaceState(null, '', '#' + links[n].dataset.key); show(links[n].dataset.key) }
-  } else if ('123'.includes(k)) mark(['go', 'done', 'no'][k - 1])
-  else if (k === 'c') copy()
+    const n = links.findIndex((a) => a.dataset.key === key) + (k === 'j' ? 1 : -1)
+    const next = links[n]
+    if (!next) return
+    if (!listOnly) history.replaceState(null, '', '#' + next.dataset.key)
+    show(next.dataset.key, !listOnly)
+    if (listOnly || row) next.focus()
+    return
+  }
+  // Do not act on an invisible default story, or toggle a decision on key repeat.
+  if (e.repeat || (listOnly && !row) || (!row && e.target !== document.body && !e.target.closest('.case.on'))) return
+  if (/^[123]$/.test(k)) mark(['go', 'done', 'no'][k - 1], document.getElementById(key))
+  else if (k === 'c') {
+    if (row) {
+      history.replaceState(null, '', '#' + key)
+      go()
+    }
+    copy()
+  }
 })
 // What changed since this browser last opened the desk. The visit counts as over after 20 quiet minutes.
 {
@@ -135,6 +236,10 @@ document.addEventListener('keydown', (e) => {
 }
 addEventListener('hashchange', go)
 addEventListener('popstate', go)
-addEventListener('storage', paint)
+addEventListener('storage', e => {
+  if (e.key === DRAFTS || e.key === null) syncDrafts()
+  if (e.key !== DRAFTS) paint()
+})
+addEventListener('pageshow', syncDrafts)
 go()
 paint()

@@ -132,10 +132,19 @@
     button.setAttribute('aria-expanded', String(on))
     if (on) {
       place()
-      requestAnimationFrame(() => {
+      // Before opening, offsetWidth is zero. Hidden WebViews may suspend animation frames.
+      queueMicrotask(() => {
         if (panel.matches(':popover-open')) place()
+        else requestAnimationFrame(() => {
+          if (panel.matches(':popover-open')) place()
+        })
       })
     }
+  })
+  // The palette is non-modal. Let Tab reach the next control without leaving it covered.
+  document.addEventListener('focusin', (e) => {
+    if (panel.matches(':popover-open') && e.target !== button && !panel.contains(e.target))
+      panel.hidePopover()
   })
   addEventListener('resize', () => {
     if (panel.matches(':popover-open')) place()

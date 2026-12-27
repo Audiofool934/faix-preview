@@ -43,12 +43,19 @@ tell()
 let shownAt = +document.querySelector('.data').dataset.at
 window.turnTo = async (next) => {
   if (next <= shownAt) return
-  const page = new DOMParser().parseFromString(await (await fetch(location.pathname, { cache: 'no-store' })).text(), 'text/html')
-  const time = page.querySelector('.data')
-  if (!time || +time.dataset.at <= shownAt) return
-  shownAt = +time.dataset.at
+  const response = await fetch(location.pathname, { cache: 'no-store' })
+  if (!response.ok) return
+  const source = await response.text()
+  // DOMParser silently closes tags in a truncated download.
+  if (!source.includes('</main>')) return
+  const page = new DOMParser().parseFromString(source, 'text/html')
+  const time = page.querySelector('.data'), incoming = Number(time?.dataset.at)
+  if (!Number.isSafeInteger(incoming) || incoming <= shownAt || incoming < next) return
+  const nextMain = page.querySelector('main.tri')
+  if (!nextMain?.querySelector('.x .view ol') || !nextMain.querySelector('.papers ol') || !nextMain.querySelector('.today ol')) return
+  shownAt = incoming
   document.querySelector('.data').replaceWith(time)
-  document.querySelector('main').replaceWith(page.querySelector('main'))
+  document.querySelector('main').replaceWith(nextMain)
   flow()
   tell()
 }

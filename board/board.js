@@ -292,7 +292,7 @@ function line(item, form) {
   return [...(form === 'zh' ? [zh] : form === 'en' ? [en] : [en, zh]), link(item)].join('\n\n')
 }
 function board(section) {
-  const rows = [...section.querySelectorAll('li')].map((x, i) => `${i + 1}. ${text(x, '.t')}\n${link(x)}`)
+  const rows = [...section.querySelectorAll('li')].filter(x => x.querySelector('.acts a')).map((x, i) => `${i + 1}. ${text(x, '.t')}\n${link(x)}`)
   return `${section.querySelector('h2').innerText} · ${main().dataset.day}\n\n${rows.join('\n\n')}`
 }
 async function copy(value) {
@@ -441,26 +441,38 @@ document.addEventListener('click', e => {
 window.addEventListener('popstate', activateTopic)
 activateTopic()
 
+// A refresh replaces the main element. Wait until keyboard focus leaves it.
+function readingBoard() {
+  return document.hidden || document.querySelector('dialog[open], main :focus-visible') || !getSelection().isCollapsed
+}
+
 async function refresh() {
-  if (document.hidden || document.querySelector('dialog[open]') || !getSelection().isCollapsed) return
+  if (readingBoard()) return
   try {
     const reply = await fetch(location.pathname, { cache: 'no-store' })
     if (!reply.ok) return
-    const page = new DOMParser().parseFromString(await reply.text(), 'text/html')
+    const source = await reply.text()
+    // DOMParser silently closes tags in a truncated download.
+    if (!source.includes('</main>')) return
+    const page = new DOMParser().parseFromString(source, 'text/html')
     const next = page.querySelector('main')
-    if (!next || next.dataset.built === main().dataset.built) return
-    if (document.querySelector('dialog[open]')) return
+    // Responses may arrive out of order, or come from an older edge cache.
+    const incoming = Number(next?.dataset.built)
+    if (!Number.isSafeInteger(incoming) || incoming <= Number(main().dataset.built)) return
+    if (!next.querySelector('#general #top10 li') || !next.querySelector('#flow') || !next.querySelector('footer')) return
+    const stamp = document.querySelector('.top-bar .data') ? '.top-bar .data' : '.top-bar .data'
+    const current = document.querySelector(stamp), updated = page.querySelector(stamp)
+    if (!current || !updated || (current.hasAttribute('data-at') && Number(updated.dataset.at) !== incoming)) return
+    if (readingBoard()) return
     showTopic(next, new URL(location.href))
-    for (const open of document.querySelectorAll('details[open]')) {
+    for (const open of document.querySelectorAll('main details[id][open]')) {
       const same = next.querySelector(`#${CSS.escape(open.id)}`)
       if (same) same.open = true
     }
     const y = scrollY
     main().replaceWith(next)
     alignTopicLinks()
-    const stamp = '.top-bar .data, .top-bar .data'
-    const updated = page.querySelector(stamp)
-    if (updated) document.querySelector(stamp)?.replaceWith(updated)
+    current.replaceWith(updated)
     scrollTo(0, y)
   } catch {
     // Offline: keep the current boards and try again later.
