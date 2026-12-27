@@ -533,6 +533,11 @@ document.addEventListener('visibilitychange', refresh)
         </button>
       </div>
       <span class="reader-source"></span>
+      <div class="reader-size">
+        <span aria-hidden="true">A</span>
+        <input type="range" min="14" max="22" step="1" value="16" aria-label="阅读字号">
+        <span aria-hidden="true">A</span>
+      </div>
       <button type="button" data-jump aria-label="中英全文"><span>中英</span>全文</button>
       <button type="button" data-close autofocus aria-label="关闭阅读器" aria-keyshortcuts="Escape">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13m0-13-13 13"/></svg>
@@ -544,8 +549,57 @@ document.addEventListener('visibilitychange', refresh)
   const scroll = $('.reader-scroll')
   const prev = $('[data-prev]'), next = $('[data-next]'), jump = $('[data-jump]')
   const place = $('.reader-place'), source = $('.reader-source')
+  const size = $('.reader-size input'), sizeKey = 'faix.board.readerSize.v1'
   const html = document.documentElement
   let rows, origin, index, position, full, returnTo, outside, closing
+
+  // Keep a point in the visible text, including a long paragraph that wraps differently.
+  function mark() {
+    if (scroll.scrollTop < 1) return null
+    const box = scroll.getBoundingClientRect()
+    const x = box.left + box.width * .36, y = box.top + 24
+    const caret = document.caretPositionFromPoint?.(x, y)
+    let point
+    if (caret) {
+      point = document.createRange()
+      point.setStart(caret.offsetNode, caret.offset)
+      point.collapse(true)
+    } else point = document.caretRangeFromPoint?.(x, y)
+    if (point && scroll.contains(point.startContainer) && point.getClientRects().length)
+      return {point, gap:point.getBoundingClientRect().top - box.top}
+    const fraction = scroll.scrollTop / Math.max(1, scroll.scrollHeight - scroll.clientHeight)
+    return {fraction}
+  }
+  function seek(saved) {
+    if (!saved) scroll.scrollTop = 0
+    else if (saved.point) {
+      scroll.scrollTop += saved.point.getBoundingClientRect().top - scroll.getBoundingClientRect().top - saved.gap
+    } else scroll.scrollTop = saved.fraction * (scroll.scrollHeight - scroll.clientHeight)
+  }
+  function fullStart() {
+    // On a wide screen the article may end before its first line can reach the top.
+    return Math.min(full.offsetTop - 12, scroll.scrollHeight - scroll.clientHeight)
+  }
+  function applySize() {
+    const value = size.valueAsNumber
+    scroll.style.setProperty('--reader-size', value / 16 + 'rem')
+    size.style.setProperty('--filled', (value - size.min) * 100 / (size.max - size.min) + '%')
+    size.setAttribute('aria-valuetext', value + ' 号' + (size.value === size.defaultValue ? '（默认）' : ''))
+  }
+  try {
+    const saved = Number(localStorage.getItem(sizeKey))
+    if (Number.isInteger(saved) && saved >= size.min && saved <= size.max) size.value = saved
+  } catch { /* Keep the in-page preference when storage is unavailable. */ }
+  applySize()
+  size.addEventListener('input', () => {
+    const atStart = !jump.hidden && scroll.scrollTop > 0 && Math.abs(scroll.scrollTop - fullStart()) < 2
+    const here = atStart ? null : mark()
+    applySize()
+    if (atStart) scroll.scrollTop = fullStart()
+    else seek(here)
+    updateJump()
+    try { localStorage.setItem(sizeKey, size.value) } catch {}
+  })
 
   function jumpLabel() {
     if (jump.hidden) return
@@ -568,11 +622,11 @@ document.addEventListener('visibilitychange', refresh)
   scroll.addEventListener('scroll', jumpLabel, {passive:true})
   jump.addEventListener('click', () => {
     if (jump.textContent === '中英全文') {
-      returnTo = scroll.scrollTop
-      scroll.scrollTop = full.offsetTop - 12
+      returnTo = mark()
+      scroll.scrollTop = fullStart()
     } else {
-      scroll.scrollTop = returnTo
-      returnTo = 0
+      seek(returnTo)
+      returnTo = null
     }
     jumpLabel()
   })
@@ -628,7 +682,8 @@ document.addEventListener('visibilitychange', refresh)
     index = n
     const focused = document.activeElement
     scroll.replaceChildren(article(rows[n]))
-    scroll.scrollTop = returnTo = 0
+    scroll.scrollTop = 0
+    returnTo = null
     place.textContent = (n+1) + ' / ' + rows.length
     prev.disabled = n === 0
     next.disabled = n === rows.length - 1
@@ -667,7 +722,7 @@ document.addEventListener('visibilitychange', refresh)
       })
     } else scrollTo(0, position.y)
     scroll.replaceChildren()
-    rows = origin = full = null
+    rows = origin = full = returnTo = null
     closing = false
     jump.hidden = true
   }
@@ -713,7 +768,7 @@ document.addEventListener('visibilitychange', refresh)
     outside = false
   })
   dialog.addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || !getSelection().isCollapsed) return
+    if (e.target === size || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || !getSelection().isCollapsed) return
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault()
       step(e.key === 'ArrowLeft' ? -1 : 1)
