@@ -204,6 +204,20 @@ html:not(.js) .topics, main [hidden] { display: none }
   #interest-form .form-actions { flex-wrap:wrap; row-gap:.5rem }
 }
 
+.sample-note { padding: .625rem 1.5rem; line-height: 1.65; font-size: .875rem; text-wrap: pretty }
+.sample-note strong { font-weight: 600 }
+@media (max-width: 45rem) { .sample-note { padding: .375rem 1rem .75rem } }
+
+#top10 .reply-count { color: var(--accent); font-weight: 550 }
+#top10 .reply-count::after { content: " · "; color: var(--muted) }
+.discussion { margin: .75rem 0 1.25rem; padding-block: .8rem 1rem; border-block: 1px solid var(--line); color: var(--muted); font-size: .8125rem; text-align: left }
+.discussion strong { color: var(--ink); font-size: .9375rem }
+.reply { margin-top: .8rem; line-height: 1.6 }
+.reply span { color: var(--accent); margin-right: .35rem; font-weight: 550 }
+.reply a { text-decoration: none; overflow-wrap: anywhere }
+.reply a:hover { text-decoration: underline }
+.reply p { color: var(--ink); margin-top: .15rem; font-size: .9375rem }
+
 #top10 .head #export-day { grid-area:1/1;justify-self:start;color:var(--accent);font-weight:600 }
 #daily { margin:auto; padding:0; width:min(44rem,95vw);max-height:90dvh;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:1rem;overscroll-behavior:contain }
 #daily::backdrop {background:#0007}

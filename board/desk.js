@@ -12,6 +12,11 @@ function saved() {
 const slot = (t) => t.closest('.case').id + '/' + t.dataset.form
 const unsaved = new Set()
 const composing = new Map()
+const observed = new WeakMap(), conflicts = new WeakMap()
+function draftState(t, all) {
+  const key = slot(t)
+  return JSON.stringify([all[key], all['source:' + key]])
+}
 // Keep old clients' string values. Store the source in the same atomic write.
 function revision(t, all) {
   const key = slot(t)
@@ -24,7 +29,13 @@ function syncDrafts() {
   let all
   try { all = saved() } catch { return }
   for (const t of $$('.case textarea[data-form]')) {
-    if (unsaved.has(t) || composing.has(t)) continue
+    if (composing.has(t)) continue
+    const state = draftState(t, all)
+    if (unsaved.has(t)) {
+      if (state !== observed.get(t) || conflicts.has(t)) conflicts.set(t, state)
+      continue
+    }
+    observed.set(t, state)
     revision(t, all)
     const value = all[slot(t)]
     const next = typeof value === 'string' ? value : t.defaultValue
@@ -48,10 +59,18 @@ syncDrafts()
 addEventListener('beforeunload', e => {
   if (unsaved.size || composing.size) { e.preventDefault(); e.returnValue = '' }
 })
-function keep(t, reviewed = false) {
+function keep(t, reviewed = false, expected = observed.get(t)) {
+  if (composing.has(t)) return
   try {
     const all = saved()
     const key = slot(t)
+    const state = draftState(t, all)
+    // A storage event may be delayed, or this field may still have IME input.
+    if (state !== expected && (expected !== undefined || typeof all[key] === 'string')) {
+      conflicts.set(t, state)
+      unsaved.add(t)
+      return
+    }
     if (t.value === t.defaultValue) {
       delete all[key]
       delete all['source:' + key]
@@ -61,6 +80,8 @@ function keep(t, reviewed = false) {
     }
     localStorage.setItem(DRAFTS, JSON.stringify(all))
     revision(t, all)
+    observed.set(t, draftState(t, all))
+    conflicts.delete(t)
     unsaved.delete(t)
   } catch { unsaved.add(t) }
 }
@@ -120,13 +141,21 @@ function digest(b) {
   const fields = links.filter(a => all[a.dataset.key]?.mark === 'go')
     .map(a => $('textarea[data-form=group]', document.getElementById(a.dataset.key)))
   if (!fields.length) { paint(); return }
+  const conflict = fields.find(t => conflicts.has(t) || composing.has(t))
+  if (conflict) {
+    location.hash = conflict.closest('.case').id
+    show(conflict.closest('.case').id)
+    $('.tabs [data-tab=group]', current).click()
+    conflict.focus()
+    return
+  }
   const rows = fields.map((t, i) => `${i + 1}. ${t.value}`)
   if (confirmGroupCopy(fields)) put(rows.join('\n\n'), b)
 }
 function area() { return $('textarea:not([data-off])', current) }
 function compareSource(t) {
   let details = $('.revision', current)
-  if (!t.hasAttribute('data-stale')) { details?.remove(); return }
+  if (conflicts.has(t) || !t.hasAttribute('data-stale')) { details?.remove(); return }
   if (details?.dataset.form === t.dataset.form) return
   details?.remove()
   details = document.createElement('details')
@@ -145,9 +174,52 @@ function compareSource(t) {
   details.append(summary, body, confirm)
   $('.draft .tabs', current).after(details)
 }
+function compareEdits(t) {
+  let box = $('.other-edit', current)
+  const state = conflicts.get(t)
+  if (!state) { box?.remove(); return }
+  if (box?.field === t && box.state === state) return
+  box?.remove()
+  box = document.createElement('div')
+  box.className = 'other-edit'
+  box.setAttribute('role', 'alert')
+  box.field = t
+  box.state = state
+  const other = JSON.parse(state)[0]
+  box.textContent = typeof other === 'string' ? '另一页已保存以下改稿。本页尚未保存。' : '另一页已恢复原稿。本页尚未保存。'
+  const body = document.createElement('p')
+  body.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere'
+  body.textContent = typeof other === 'string' ? other : t.defaultValue
+  box.append(body)
+  for (const useLocal of [true, false]) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.style.cssText = 'text-decoration:underline;padding:.5rem 1rem .5rem 0'
+    button.textContent = useLocal ? '用本页覆盖另一页' : '放弃本页，采用另一页'
+    button.onclick = () => {
+      if (composing.has(t)) return
+      if (useLocal) keep(t, false, state)
+      else {
+        let all
+        try { all = saved() } catch { return }
+        if (draftState(t, all) !== state) { syncDrafts(); return }
+        unsaved.delete(t)
+        conflicts.delete(t)
+        revision(t, all)
+        observed.set(t, state)
+        t.value = typeof other === 'string' ? other : t.defaultValue
+      }
+      count()
+      t.focus()
+    }
+    box.append(button)
+  }
+  $('.draft .tabs', current).after(box)
+}
 function count() {
   const t = area(), changed = t.value !== t.defaultValue
   compareSource(t)
+  compareEdits(t)
   $('.size', current).textContent = `${[...t.value.replace(/https?:\S+/g, '').replace(/\s/g, '')].length} 字${composing.has(t) ? '，输入中，尚未保存' : unsaved.has(t) ? '，未保存，请先复制备份' : changed ? '，已改，已保存' : ''}`
   $('.reset', current).hidden = !changed
 }
