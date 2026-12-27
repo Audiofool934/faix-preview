@@ -303,7 +303,9 @@ async function copy(value) {
     // Plain HTTP on another machine has no clipboard API.
     const box = Object.assign(document.createElement('textarea'), { value })
     box.style.cssText = 'position:fixed;opacity:0'
-    document.body.append(box)
+    const previous = document.activeElement
+    const parent = document.querySelector('dialog[open]') || document.body
+    parent.append(box)
     box.select()
     try {
       return document.execCommand('copy')
@@ -311,6 +313,7 @@ async function copy(value) {
       return false
     } finally {
       box.remove()
+      previous?.focus({ preventScroll: true })
     }
   }
 }
@@ -366,9 +369,10 @@ document.addEventListener('click', async (e) => {
   const label = button.textContent
   button.disabled = true
   button.textContent = '复制中…'
+  const item = button.closest('li, .reader-story')
   const result = form === 'digest'
-    ? await copyDigest(button.closest('li'))
-    : await copy(form === 'board' ? board(button.closest('section')) : line(button.closest('li'), form)) && '已复制'
+    ? await copyDigest(item)
+    : await copy(form === 'board' ? board(button.closest('section')) : line(item, form)) && '已复制'
   button.textContent = result || '复制失败'
   button.classList.toggle('done', Boolean(result))
   setTimeout(() => {
@@ -429,6 +433,13 @@ function alignTopicLinks() {
 function activateTopic() {
   showTopic(main(), new URL(location.href))
   alignTopicLinks()
+  announceReader(main())
+}
+function announceReader(root) {
+  if (!window.HTMLDialogElement?.prototype.showModal) return
+  for (const summary of root.querySelectorAll('li > details:not(.more) > summary')) {
+    summary.setAttribute('aria-haspopup', 'dialog')
+  }
 }
 document.addEventListener('click', e => {
   const link = e.target.closest('.topics nav a')
@@ -438,7 +449,10 @@ document.addEventListener('click', e => {
   if (url.href !== location.href) history.pushState(null, '', url)
   activateTopic()
 })
-window.addEventListener('popstate', activateTopic)
+window.addEventListener('popstate', () => {
+  // Entering or leaving a reading session must not replace the originating list.
+  if (!history.state?.boardReader && !document.querySelector('#board-reader[open]')) activateTopic()
+})
 activateTopic()
 
 // A refresh replaces the main element. Wait until keyboard focus leaves it.
@@ -465,6 +479,7 @@ async function refresh() {
     if (!current || !updated || (current.hasAttribute('data-at') && Number(updated.dataset.at) !== incoming)) return
     if (readingBoard()) return
     showTopic(next, new URL(location.href))
+    announceReader(next)
     for (const open of document.querySelectorAll('main details[id][open]')) {
       const same = next.querySelector(`#${CSS.escape(open.id)}`)
       if (same) same.open = true
@@ -480,6 +495,246 @@ async function refresh() {
 }
 setInterval(refresh, 5 * 60 * 1000)
 document.addEventListener('visibilitychange', refresh)
+
+// Enhance only stories. The list's "more" disclosures and no-script text stay native.
+;(() => {
+  const story = 'li > details:not(.more)'
+  function find(id) {
+    if (!id) return null
+    const row = document.getElementById(id)
+    return row?.matches(story) && !row.closest('[hidden]') && row.querySelector('.full') ? row : null
+  }
+  const anchor = () => find(location.hash.slice(1))
+  if (!window.HTMLDialogElement?.prototype.showModal) {
+    const reveal = () => {
+      const row = anchor()
+      if (row) {
+        row.open = true
+        row.scrollIntoView({block: 'start'})
+      }
+    }
+    reveal()
+    addEventListener('hashchange', reveal)
+    return
+  }
+
+  const dialog = document.createElement('dialog')
+  dialog.id = 'board-reader'
+  dialog.setAttribute('aria-labelledby', 'reader-title')
+  dialog.innerHTML = `
+    <div class="reader-bar">
+      <div class="reader-steps">
+        <button type="button" data-prev aria-label="上一条" aria-keyshortcuts="ArrowLeft">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <span class="reader-place" aria-live="polite" aria-atomic="true"></span>
+        <button type="button" data-next aria-label="下一条" aria-keyshortcuts="ArrowRight">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <span class="reader-source"></span>
+      <button type="button" data-jump aria-label="中英全文"><span>中英</span>全文</button>
+      <button type="button" data-close autofocus aria-label="关闭阅读器" aria-keyshortcuts="Escape">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13m0-13-13 13"/></svg>
+      </button>
+    </div>
+    <div class="reader-scroll" tabindex="0" role="region" aria-label="条目正文"></div>`
+  document.body.append(dialog)
+  const $ = s => dialog.querySelector(s)
+  const scroll = $('.reader-scroll')
+  const prev = $('[data-prev]'), next = $('[data-next]'), jump = $('[data-jump]')
+  const place = $('.reader-place'), source = $('.reader-source')
+  const html = document.documentElement
+  let rows, origin, index, position, full, returnTo, outside, closing
+
+  function jumpLabel() {
+    if (jump.hidden) return
+    const top = full.offsetTop
+    const bottom = scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 2
+    const reading = scroll.scrollTop > 0 && (scroll.scrollTop >= top - 24 || bottom)
+    const name = reading ? '返回上文' : '中英全文'
+    if (jump.textContent !== name) {
+      jump.setAttribute('aria-label', name)
+      jump.firstElementChild.textContent = name.slice(0, 2)
+      jump.lastChild.textContent = name.slice(2)
+    }
+  }
+  function updateJump() {
+    if (!dialog.open) return
+    jump.hidden = !full.querySelector('.zh') || !$('.discussion') || scroll.scrollHeight <= scroll.clientHeight
+    jumpLabel()
+  }
+  if (window.ResizeObserver) new ResizeObserver(updateJump).observe(scroll)
+  scroll.addEventListener('scroll', jumpLabel, {passive:true})
+  jump.addEventListener('click', () => {
+    if (jump.textContent === '中英全文') {
+      returnTo = scroll.scrollTop
+      scroll.scrollTop = full.offsetTop - 12
+    } else {
+      scroll.scrollTop = returnTo
+      returnTo = 0
+    }
+    jumpLabel()
+  })
+
+  function article(row) {
+    // Work on a copy. Exports, topic matching and native fallback keep the original.
+    const page = document.createElement('article')
+    page.className = 'reader-story'
+    const title = document.createElement('h2')
+    title.id = 'reader-title'
+    title.className = 't'
+    title.setAttribute('aria-live', 'polite')
+    title.textContent = text(row, 'summary .t')
+    const byline = row.querySelector('summary .m').cloneNode(true)
+    byline.className = 'reader-byline'
+    byline.querySelector('.reply-count')?.remove()
+    const body = row.querySelector('.full').cloneNode(true)
+    const actions = body.querySelector('.acts')
+    const copies = document.createElement('div')
+    copies.className = 'reader-copy'
+    for (const button of actions.querySelectorAll('button')) copies.append(button)
+    for (const a of body.querySelectorAll('a')) a.target = '_blank'
+    const meta = document.createElement('div')
+    meta.className = 'reader-meta'
+    meta.append(byline, actions)
+    page.append(title, meta, body)
+    // Keep the digest and discussion first. No second, empty language for a partial entry.
+    const zh = body.querySelector('.zh')
+    const en = body.querySelector('.en')
+    full = document.createElement('div')
+    full.className = 'reader-text'
+    if (zh) full.append(zh)
+    const heading = body.querySelector('.en-title')
+    if (heading) full.append(heading)
+    if (en) full.append(en)
+    const notes = body.querySelector('.discussion')
+    if (notes) {
+      const label = notes.querySelector('strong')
+      label.append(' ' + notes.querySelectorAll('.reply').length)
+    }
+    const reason = body.querySelector('.why')
+    body.insertBefore(full, reason)
+    full.append(copies)
+    return page
+  }
+
+  function render(n) {
+    index = n
+    const focused = document.activeElement
+    scroll.replaceChildren(article(rows[n]))
+    scroll.scrollTop = returnTo = 0
+    place.textContent = (n+1) + ' / ' + rows.length
+    prev.disabled = n === 0
+    next.disabled = n === rows.length - 1
+    updateJump()
+    if (focused === next && next.disabled) prev.focus({preventScroll:true})
+    else if (focused === prev && prev.disabled) next.focus({preventScroll:true})
+    else if (dialog.open && !dialog.contains(document.activeElement)) scroll.focus({preventScroll:true})
+  }
+
+  function open(row, from = row) {
+    const section = row.closest('section')
+    rows = [...section.querySelectorAll(story)]
+    origin = from
+    source.textContent = section.id === 'top10' ? '综合榜' : text(section, '.head h2')
+    position = {y:scrollY, width:innerWidth}
+    render(rows.indexOf(row))
+    if (!dialog.open) {
+      // Keep the existing scrollbar gutter while the page is locked.
+      if (innerWidth > html.clientWidth) html.classList.add('reader-gutter')
+      html.classList.add('reader-open')
+      dialog.showModal()
+      updateJump()
+    }
+  }
+  function dismiss() {
+    if (!dialog.open) return
+    dialog.close()
+    html.classList.remove('reader-open', 'reader-gutter')
+    const trigger = find(origin.id)?.querySelector('summary')
+    trigger?.focus({preventScroll:true})
+    if (trigger && innerWidth !== position.width) {
+      // After rotation the old pixel offset may be several screens away.
+      // History traversal restores it after popstate, before the next paint.
+      requestAnimationFrame(() => {
+        if (!dialog.open && trigger.isConnected) trigger.scrollIntoView({block:'center'})
+      })
+    } else scrollTo(0, position.y)
+    scroll.replaceChildren()
+    rows = origin = full = null
+    closing = false
+    jump.hidden = true
+  }
+  function close() {
+    if (closing) return
+    if (history.state?.boardReader && history.length > 1) {
+      closing = true
+      history.back()
+    } else {
+      if (anchor() || history.state?.boardReader) history.replaceState(null, '', location.pathname + location.search)
+      dismiss()
+    }
+  }
+  function step(delta) {
+    const row = rows[index + delta]
+    if (!row) return
+    render(index + delta)
+    const state = history.state
+    if (state?.boardReader) {
+      history.replaceState({...state, boardReader:{from:origin.id, id:row.id}}, '')
+    } else if (anchor()) history.replaceState(state, '', '#' + row.id)
+  }
+
+  document.addEventListener('click', e => {
+    const summary = e.target.closest('main li > details:not(.more) > summary')
+    if (!summary || e.defaultPrevented || dialog.open) return
+    const row = summary.parentElement
+    if (!row.querySelector('.full')) return
+    e.preventDefault()
+    open(row)
+    // Keep custom-topic fragments private. Back closes one session, even after ten stories.
+    try {
+      history.pushState({...history.state, boardReader:{from:row.id, id:row.id}}, '')
+    } catch { /* The dialog also works when the host disallows history writes. */ }
+  })
+  prev.onclick = () => step(-1)
+  next.onclick = () => step(1)
+  $('[data-close]').onclick = close
+  dialog.addEventListener('cancel', e => { e.preventDefault(); close() })
+  dialog.addEventListener('pointerdown', e => { outside = e.target === dialog })
+  dialog.addEventListener('click', e => {
+    if (outside && e.target === dialog) close()
+    outside = false
+  })
+  dialog.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || !getSelection().isCollapsed) return
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault()
+      step(e.key === 'ArrowLeft' ? -1 : 1)
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault()
+      scroll.scrollTop = e.key === 'Home' ? 0 : scroll.scrollHeight
+    } else if (['PageUp','PageDown','ArrowDown','ArrowUp'].includes(e.key)) {
+      e.preventDefault()
+      const distance = e.key.startsWith('Page') ? scroll.clientHeight * .88 : 48
+      scroll.scrollTop += e.key.endsWith('Up') ? -distance : distance
+    }
+  })
+  function restore() {
+    if (dialog.open) dismiss()
+    const saved = history.state?.boardReader
+    const row = saved ? find(saved.id) : anchor()
+    if (!row) return
+    const from = find(saved?.from) || row
+    const more = from.closest('.more')
+    if (more) more.open = true
+    if (!saved) from.scrollIntoView({block:'start'})
+    open(row, from)
+  }
+  window.addEventListener('popstate', restore)
+  restore()
+})()
 
 
 // A single snapshot backs both exports, including downloads during a board refresh.

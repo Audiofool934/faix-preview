@@ -218,6 +218,190 @@ html:not(.js) .topics, main [hidden] { display: none }
 .reply a:hover { text-decoration: underline }
 .reply p { color: var(--ink); margin-top: .15rem; font-size: .9375rem }
 
+/* One reading column above the unchanged list. The existing palette owns every text colour. */
+html.reader-open, html.reader-open body { overflow: hidden; overscroll-behavior: none }
+html.reader-gutter { scrollbar-gutter: stable }
+#board-reader {
+  --edge-x: clamp(1rem, 4vw, 4rem);
+  --edge-y: max(1rem, 4vh);
+  --edge-y: max(1rem, 4dvh);
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  border: 0;
+  padding: 0;
+  width: min(60rem, 100% - 2 * var(--edge-x));
+  height: calc(100vh - 2 * var(--edge-y));
+  height: calc(100dvh - 2 * var(--edge-y));
+  max-width: none;
+  max-height: none;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 1.125rem;
+  background: var(--bg);
+  color: var(--ink);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  box-shadow: 0 1rem 4rem #0002;
+}
+#board-reader[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  container: reading / inline-size;
+}
+#board-reader::backdrop { background: rgb(11 11 10 / 38%) }
+html[data-theme="dark"] #board-reader::backdrop { background: rgb(0 0 0 / 64%) }
+#board-reader .reader-bar, #board-reader .reader-steps {
+  display: flex;
+  align-items: center;
+  font-size: .9375rem;
+  line-height: 1.4;
+  user-select: none;
+}
+#board-reader .reader-bar { padding: .625rem 1rem; gap: .75rem; min-width: 0 }
+#board-reader .reader-steps { flex: none }
+#board-reader .reader-place { color: var(--ink); min-width: 3.4em; text-align: center; white-space: nowrap }
+#board-reader .reader-source {
+  color: var(--muted);
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+#board-reader .reader-bar button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: .625rem;
+  flex: none;
+  touch-action: manipulation;
+}
+#board-reader .reader-bar button[hidden] { display: none }
+#board-reader button:disabled { cursor: default; opacity: .32 }
+#board-reader [data-jump] { padding-inline: .625rem; font-weight: 500; white-space: nowrap }
+#board-reader svg { width: 1.25rem; height: 1.25rem; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; fill: none }
+@media (hover: hover) {
+  #board-reader .reader-bar button:enabled:hover { background: var(--hover) }
+  #board-reader :is(.acts, .share, .reader-copy, .reply) :is(a, button):hover { color: var(--ink); text-decoration: underline }
+}
+#board-reader :focus-visible { outline-offset: -2px }
+#board-reader .reader-scroll {
+  position: relative;
+  overflow: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  min-height: 0;
+  min-width: 0;
+  padding-inline: clamp(1.75rem, 5vw, 5rem);
+  scroll-padding-block: 1rem;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+#board-reader .reader-story {
+  max-width: 43.5rem;
+  margin-inline: auto;
+  padding-block: clamp(.875rem, 2vh, 1.75rem) 3rem;
+  overflow-wrap: anywhere;
+  text-autospace: normal;
+  font-size: 1.125rem;
+  line-height: 1.8;
+}
+#reader-title { font-size: 1.75rem; font-weight: 650; letter-spacing: -.018em; line-height: 1.4; text-wrap: pretty }
+#board-reader .reader-meta, #board-reader .acts, #board-reader .reader-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 1.125rem;
+  row-gap: 0;
+  font-size: .875rem;
+  line-height: 1.65;
+  color: var(--muted);
+}
+#board-reader .reader-meta { margin-block: .5rem 1.25rem }
+#board-reader .reader-byline { min-width: 0 }
+#board-reader .reader-byline span { display: inline-block; max-width: 100% }
+#board-reader .acts { margin: 0 }
+#board-reader .acts a, #board-reader .share :is(a,button), #board-reader .reader-copy button {
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 450;
+  line-height: 1.6;
+  padding-block: .3rem;
+  text-decoration: none;
+  text-underline-offset: .2em;
+}
+#board-reader .acts a::after { content: " ↗"; font-size: .8em }
+#board-reader .full { max-width: none; padding: 0; font-size: inherit }
+#board-reader .digest { text-wrap: pretty }
+#board-reader .digest strong { display: none }
+#board-reader .share { margin: .375rem 0 0 }
+#board-reader .discussion { margin: 1.875rem 0 0; padding: 0; border: 0; font-size: .875rem }
+#board-reader .discussion strong { font-size: 1.125rem; font-weight: 620 }
+#board-reader .reply { margin-top: 1.25rem; line-height: 1.5 }
+#board-reader .reply p { margin-top: .375rem; font-size: 1.0625rem; line-height: 1.8; text-wrap: pretty }
+#board-reader .reply a { display: inline-block; max-width: 100%; text-underline-offset: .2em }
+#board-reader .reader-text:not(:first-child) { margin-top: 2.125rem }
+#board-reader .reader-text .zh { margin-top: 0 }
+#board-reader .reader-text .zh::before {
+  content: '中文';
+  display: block;
+  margin-bottom: .375rem;
+  font-size: 1.0625rem;
+  font-weight: 620;
+}
+#board-reader .en-title { font-size: 1.1875rem; line-height: 1.42; margin-bottom: .625rem; text-wrap: pretty }
+#board-reader .zh + .en-title { margin-top: 1.875rem }
+#board-reader .en { line-height: 1.68 }
+#board-reader .reader-copy { margin-top: .875rem }
+#board-reader .why { color: var(--muted); font-size: .875rem; margin-top: 1.5rem; line-height: 1.75 }
+#board-reader .why span { display: inline-block; max-width: 100% }
+@media (pointer: coarse) {
+  #board-reader :is(.acts, .share, .reader-copy) > :is(a,button) { display: inline-flex; align-items: center; min-height: 44px }
+  #board-reader .reply a { padding-block: .625rem; margin-block: -.625rem }
+}
+@media (max-width: 44rem), (max-height: 32rem) {
+  #board-reader {
+    --edge-x: max(6px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --edge-y: max(8px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+    border-radius: .875rem;
+  }
+  #board-reader .reader-bar { padding: .25rem .5rem; gap: .25rem; font-size: .875rem }
+  #board-reader .reader-scroll { padding-inline: clamp(1rem, 5vw, 2rem) }
+  #board-reader .reader-story { font-size: 1.0625rem; padding-block: .75rem 2rem }
+  #reader-title { font-size: 1.4375rem; line-height: 1.42 }
+  #board-reader .reader-meta { margin-block: .5rem 1rem; column-gap: .875rem }
+  #board-reader .reader-copy { column-gap: 1rem }
+  #board-reader .reply p { font-size: 1rem }
+  #board-reader .discussion { margin-top: 1.25rem }
+}
+@media (max-width: 32rem) {
+  #board-reader .reader-source { visibility: hidden }
+  #board-reader .reader-meta { display: block }
+  #board-reader .reader-meta:has(.acts) { margin-bottom: .625rem }
+}
+@media (max-width: 22rem) {
+  #board-reader .reader-bar { padding-inline: 2px; gap: 0 }
+  #board-reader [data-jump] { padding-inline: .25rem }
+  #board-reader .reader-place { min-width: 0; font-size: .8125rem }
+}
+@container reading (width < 20em) {
+  #board-reader .reader-bar { padding: 3px 4px; gap: 0 }
+  #board-reader [data-jump] { padding-inline: 5px }
+  #board-reader [data-jump] span { display: none }
+  #board-reader .reader-place { min-width: 0; font-size: .8125rem; word-spacing: -.15em }
+  #board-reader .reader-scroll { padding-inline: 5cqi }
+  #board-reader .reader-source { visibility: hidden }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #board-reader[open] { animation: reader-in .14s ease-out }
+  @keyframes reader-in { from { transform: translateY(4px); opacity: 0 } }
+}
+
+
 #top10 .head #export-day { grid-area:1/1;justify-self:start;color:var(--accent);font-weight:600 }
 #daily { margin:auto; padding:0; width:min(44rem,95vw);max-height:90dvh;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:1rem;overscroll-behavior:contain }
 #daily::backdrop {background:#0007}

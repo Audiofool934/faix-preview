@@ -83,10 +83,10 @@ late()
 setInterval(look, 3 * 60 * 1000)
 document.addEventListener('visibilitychange', look)
 
-// Open the exact Top 10 item linked by the front page, including a shared permalink.
+// Older editions have no reader of their own. Keep their direct links working.
 if (document.querySelector('main[data-built] #top10')) {
   function showRank() {
-    if (!location.hash.startsWith('#top10-')) return
+    if (document.getElementById('board-reader') || !location.hash.startsWith('#top10-')) return
     const row = document.getElementById(location.hash.slice(1))
     if (!row?.matches('#top10 details')) return
     row.open = true
