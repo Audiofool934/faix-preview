@@ -585,7 +585,12 @@ document.addEventListener('visibilitychange', refresh)
     title.id = 'reader-title'
     title.className = 't'
     title.setAttribute('aria-live', 'polite')
-    title.textContent = text(row, 'summary .t')
+    // Keep model names and versions together when they fit, including closing punctuation.
+    const parts = text(row, 'summary .t').split(/([a-z0-9]+(?:[._-][a-z0-9]+)+[，、。！？：；）】」]?)/i)
+    parts.forEach((part, i) => {
+      if (i % 2) title.append(Object.assign(document.createElement('span'), {textContent:part}))
+      else title.append(part)
+    })
     const byline = row.querySelector('summary .m').cloneNode(true)
     byline.className = 'reader-byline'
     byline.querySelector('.reply-count')?.remove()
