@@ -526,3 +526,175 @@ html[data-theme="dark"] #board-reader::backdrop { background: rgb(0 0 0 / 64%) }
 #daily canvas {display:block;width:100%;height:auto}
 #daily pre {white-space:pre-wrap;font:inherit;line-height:1.9}
 #daily a {color:var(--accent);text-decoration:underline}
+
+/* The same event opens from a ranked card or from the chronological list. */
+.topic-links [data-updates].has-new::after {
+  content: "";
+  display: inline-block;
+  vertical-align: top;
+  margin: .25em 0 0 .25em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+#updates {
+  max-width: 46.5rem;
+  padding: 1rem 1.5rem 2rem;
+  margin-inline: auto;
+}
+#updates .head { align-items: center; flex-wrap: wrap; justify-content: space-between; padding-bottom: .35rem; gap: .25rem .75rem }
+#updates .stream-filter { display: flex; gap: 1.4rem }
+#updates button { color: var(--muted); min-height: 44px; font-size: .9375rem; text-underline-offset: .3em }
+#updates button:hover { color: var(--ink) }
+#updates button[aria-pressed="true"] { color: var(--ink); font-weight: 650 }
+#updates input {
+  min-width: 0;
+  width: 14rem;
+  font: inherit;
+  font-size: 1rem;
+  border: none;
+  border-radius: .625rem;
+  color: var(--ink);
+  background: var(--side);
+  padding: .4rem .75rem;
+}
+#updates input::placeholder { color: var(--muted) }
+#updates .stream-status, #updates .stream-detail, #updates .stream-past h3 {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 450;
+  font-size: .8125rem;
+}
+#updates .stream-status { margin: .25rem 0 .75rem }
+#updates summary { display: block; text-align: left; padding-block: 1.0625rem; line-height: 1.6 }
+#updates .stream-detail { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .8rem; margin-bottom: .35rem }
+#updates .stream-count { color: var(--accent) }
+#updates .stream-new { color: var(--accent); font-weight: 650 }
+#updates .t { font-size: 1.125rem; line-height: 1.48; font-weight: 630; display: block }
+#updates .m { display: none }
+#updates .stream-excerpt {
+  margin-top: .3rem;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+#updates .stream-past { padding-top: 1rem }
+#updates .stream-past p { padding-block: .375rem; display: flex; align-items: center; gap: 1rem; justify-content: space-between; overflow-wrap: anywhere }
+#updates .stream-past button { flex: none; font-size: .875rem }
+#updates .full { padding-inline-start: 0 }
+@media (max-width: 35rem) {
+  #updates { padding: .625rem 1rem 1.25rem }
+  #updates .stream-filter { gap: 1rem }
+  #updates input { width: 100%; min-height: 44px }
+  #updates .head { padding-bottom: .5rem }
+  #updates .stream-detail { gap: .125rem .625rem }
+  #updates .t { font-size: 1.0625rem }
+}
+
+#board-reader .trace-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 .625rem;
+  margin-top: .875rem;
+}
+#board-reader :is(.trace-toggle, .trace-end, .trace-follow) {
+  min-height: 2.25rem;
+  font-size: .875rem;
+  line-height: 1.5;
+  text-align: start;
+  color: var(--muted);
+  text-underline-offset: .24em;
+  touch-action: manipulation;
+}
+#board-reader .trace-toggle { display: inline-flex; align-items: center; gap: .55em }
+#board-reader .trace-toggle::after {
+  content: "";
+  flex: none;
+  width: .45rem;
+  height: .45rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-.12rem) rotate(45deg);
+}
+#board-reader .trace-toggle[aria-expanded="true"]::after { transform: translateY(.12rem) rotate(225deg) }
+#board-reader .trace-title { color: var(--ink); font-size: var(--reader-size); font-weight: 680 }
+#board-reader .trace-count { font-size: .875rem; color: var(--muted); font-weight: 450 }
+#board-reader .trace-follow[aria-pressed="true"], #board-reader .trace-now { color: var(--accent) }
+#board-reader .trace-list { margin-block: .75rem 0; padding-left: .3rem }
+#board-reader .trace-step { position: relative; padding: 0 0 1.25rem 1.35rem }
+#board-reader .trace-step:last-child { padding-bottom: .375rem }
+#board-reader .trace-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: .75rem;
+  bottom: -.75rem;
+  left: 0;
+  border-left: 1px solid var(--line);
+}
+#board-reader .trace-step::after {
+  content: "";
+  position: absolute;
+  top: .75rem;
+  left: .5px;
+  transform: translate(-50%, -50%);
+  width: .45rem;
+  height: .45rem;
+  border-radius: 50%;
+  background: var(--muted);
+  box-shadow: 0 0 0 4px var(--bg);
+}
+#board-reader .trace-step.is-current::after { background: var(--accent) }
+#board-reader .trace-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .0625rem .75rem;
+  line-height: 1.5rem;
+  font-size: .875rem;
+  color: var(--muted);
+}
+#board-reader .trace-role { font-weight: 620; color: var(--ink) }
+#board-reader .trace-source {
+  font-size: .875rem;
+  color: var(--muted);
+  text-decoration: none;
+  text-underline-offset: .2em;
+  max-width: 100%;
+}
+#board-reader .trace-brief { margin-top: .25rem; text-wrap: pretty }
+#board-reader .trace-excerpt p { white-space: pre-wrap }
+#board-reader .trace-excerpt strong { display: block; margin: .875rem 0 .375rem; font-weight: 650 }
+#board-reader .trace-note { margin-top: .625rem }
+#board-reader .trace-note p { margin-top: .125rem }
+#board-reader .trace-end { margin-top: .375rem }
+@media (hover: hover) {
+  #board-reader :is(.trace-toggle, .trace-end, .trace-follow, .trace-source):hover { color: var(--ink); text-decoration: underline }
+}
+@media (pointer: coarse) {
+  #board-reader :is(.trace-toggle, .trace-end, .trace-follow) { min-height: 44px }
+  #board-reader .trace-source { display: inline-block; padding-block: .625rem; margin-block: -.625rem }
+}
+@media (max-width: 32rem) {
+  #board-reader .trace-step { padding-left: 1rem }
+  #board-reader .trace-line { column-gap: .5625rem; font-size: .8125rem }
+  #board-reader .trace-line .trace-source { font-size: .8125rem }
+}
+
+/* The ranking formulas belong to the ranked views. Keep the shared editorial disclosure. */
+#updates .stream-about, #updates:not([hidden]) ~ footer {
+  margin: 0 auto;
+  font-size: .8125rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+#updates .stream-about { margin-top: 3rem }
+#updates:not([hidden]) { padding-bottom: 0 }
+#updates:not([hidden]) ~ footer { padding-top: .5rem; max-width: 46.5rem }
+#updates:not([hidden]) ~ footer > p:not(:last-child) { display: none }
+#updates:not([hidden]) ~ footer > p:last-child { margin: 0 }

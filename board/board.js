@@ -280,6 +280,436 @@ const interests = (() => {
   return {renderMenu, draw}
 })()
 
+// One index per edition, shared by the ranked cards, topics and recent activity.
+// Follow choices and reading position stay in this browser, never in a shared link.
+const eventReader = (() => {
+  const pages = new WeakMap()
+  const storageKey = 'faix.board.follow.v1'
+  let saved = new Map(), local = true
+  const el = (tag, cls, label) => {
+    const node = document.createElement(tag)
+    if (cls) node.className = cls
+    if (label) node.textContent = label
+    return node
+  }
+  function button(cls, label) {
+    const b = el('button', cls, label)
+    b.type = 'button'
+    return b
+  }
+  function load() {
+    try {
+      const rows = JSON.parse(localStorage.getItem(storageKey) || '[]')
+      if (Array.isArray(rows)) saved = new Map(rows.filter(x => x && typeof x.key === 'string' &&
+        typeof x.title === 'string' && Number.isFinite(x.seen)).map(x => [x.key, x]))
+    } catch { local = false }
+  }
+  load()
+  function persist() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify([...saved.values()]))
+      local = true
+    } catch { local = false }
+  }
+  function address(item) {
+    if (/^arxiv:\d{4}\.\d{4,5}$/.test(item.id)) return 'https://arxiv.org/abs/' + item.id.slice(6)
+    if (/^\d{15,20}$/.test(item.id) && /^\w{1,15}$/.test(item.by))
+      return 'https://x.com/' + item.by + '/status/' + item.id
+    return ''
+  }
+  function source(point) {
+    const a = el('a', 'trace-source', (point.date ? 'arXiv ' + point.id.slice(6) : '@' + point.by) + ' ↗')
+    a.href = address(point)
+    a.target = '_blank'
+    a.rel = 'noopener noreferrer'
+    return a
+  }
+  function when(point, full=false) {
+    const stamp = new Date(point.at * 1000 + 28800000).toISOString()
+    const day = point.date || stamp.slice(0, 10)
+    const label = (full ? day : day.slice(5)).replaceAll('-', '/') + (point.date ? '' : ' ' + stamp.slice(11,16))
+    const node = el('time', '', label)
+    node.dateTime = point.date || new Date(point.at * 1000).toISOString()
+    node.title = point.date ? '论文发表日期' : '北京时间'
+    return node
+  }
+  function index(root) {
+    if (pages.has(root)) return pages.get(root)
+    const data = root.querySelector('#event-index')
+    if (!data) return
+    const stories = new Map(), rows = new Map(), feed = []
+    let events
+    try { events = JSON.parse(data.textContent) } catch { return }
+    if (!Array.isArray(events)) return
+    for (const event of events) {
+      if (!Array.isArray(event?.points) || !event.points.length || typeof event.key !== 'string' ||
+          !event.points.every(p => p && address(p) && Number.isSafeInteger(p.at) && p.at > 0 && p.at < 1e11)) continue
+      for (const p of event.points) stories.set(address(p), event)
+      event.last = event.points.find(p => p.id === event.latest) || event.points.at(-1)
+      if (event.latest && event.last.id === event.latest && !event.last.stub && !event.last.date) feed.push(event)
+    }
+    // Reuse the real ranking card, including its copy actions and selected replies.
+    function register(row) {
+      const url = row?.querySelector('.acts a')?.href
+      if (url && !rows.has(url)) rows.set(url, row)
+    }
+    root.querySelectorAll('#general li > details').forEach(register)
+    root.querySelectorAll('template[id^="story-"]').forEach(t => register(t.content.querySelector('details')))
+    feed.sort((a, b) => b.last.at - a.last.at || b.latest.localeCompare(a.latest))
+    const page = {root, stories, rows, feed}
+    pages.set(root, page)
+    return page
+  }
+  function followed(event) {
+    return saved.get(event.key) || [...saved.values()].find(x =>
+      event.points.some(p => x.post === p.id) || event.other?.includes(x.post))
+  }
+  function fresh(event) {
+    const mark = followed(event)
+    return Boolean(mark && mark.seen < event.last.at)
+  }
+  function badge(page) {
+    const link = page.root.querySelector('[data-updates]')
+    if (!link) return
+    const n = page.feed.filter(fresh).length
+    link.classList.toggle('has-new', n > 0)
+    link.setAttribute('aria-label', n ? '动态，关注的事件有 ' + n + ' 条更新' : '动态')
+  }
+  function remember(page, event, enabled) {
+    const previous = followed(event)
+    if (previous) saved.delete(previous.key)
+    if (enabled) {
+      const first = event.points.find(p => !p.stub && (p.summary || p.date)) || event.last
+      saved.set(event.key, {key:event.key, post:first.id, title:first.title || event.last.title,
+        seen:Math.max(previous?.seen || 0, event.last.at)})
+    }
+    persist()
+    badge(page)
+    page.changed = true
+  }
+  function inlineText(page, post) {
+    const row = page.rows.get(address(post))
+    const raw = row?.querySelector('.reader-original p:last-of-type')
+    const body = raw?.dataset.verbatim ? row.querySelector('.full > .' + raw.dataset.verbatim)?.textContent :
+      raw?.textContent || post.body
+    const translation = post.zh ? '' : row?.querySelector('.full > .zh')?.textContent || post.translation
+    return {body, translation}
+  }
+  function fold(control, panel, id, onChange) {
+    panel.id = id
+    panel.hidden = true
+    control.setAttribute('aria-expanded', 'false')
+    control.setAttribute('aria-controls', id)
+    control.addEventListener('click', () => {
+      panel.hidden = !panel.hidden
+      control.setAttribute('aria-expanded', String(!panel.hidden))
+      onChange(!panel.hidden)
+    })
+  }
+  function step(page, post, current, year, present, update) {
+    const item = el('li', 'trace-step')
+    const line = el('div', 'trace-line')
+    if (post.id === current) {
+      item.classList.add('is-current')
+      line.append(el('span','trace-now','本条'))
+    }
+    line.append(when(post, year), el('span', 'trace-role', post.role), source(post))
+    if (post.basis) line.append(el('span', 'trace-basis', post.basis))
+    item.append(line)
+    const title = post.summary || post.title
+    if (post.id !== current && title) item.append(el('p', 'trace-brief', title))
+    const {body, translation} = inlineText(page, post)
+    const read = post.id !== current && body
+    const notes = (post.notes || []).filter(r => !present.has(address(r)))
+    if (read || notes.length) {
+      const label = [read && (post.date ? '原文摘要' : post.clipped ? '原文片段' : '原文'),
+        notes.length && notes.length + ' 条回复'].filter(Boolean).join(' · ')
+      const open = button('trace-toggle trace-read', label)
+      const story = el('div', 'trace-excerpt')
+      if (read) {
+        if (translation && translation !== body && translation !== title) {
+          story.append(el('strong', '', '中文译文'), el('p', '', translation))
+        }
+        const raw = el('p', '', body)
+        raw.dir = 'auto'
+        story.append(el('strong', '', post.date ? '原文摘要' : post.clipped ? '原文片段' : '原文'), raw)
+      }
+      if (notes.length) {
+        story.append(el('strong', '', '@' + post.by + ' 帖下的回复'))
+        for (const note of notes) {
+          const block = el('div', 'trace-note')
+          block.append(source(note), el('p', '', note.brief))
+          story.append(block)
+        }
+      }
+      fold(open, story, 'trace-' + post.id.replace(/[.:]/g, '-'), update)
+      const close = button('trace-end', '收起 ↑')
+      close.onclick = () => {
+        open.click()
+        open.focus({preventScroll:true})
+        open.scrollIntoView({block:'nearest'})
+      }
+      story.append(close)
+      item.append(open, story)
+    }
+    return item
+  }
+  function article(row, body, meta, update) {
+    const page = index(document.querySelector('main'))
+    const url = row.querySelector('.acts a')?.href
+    const event = page?.stories.get(url)
+    if (!event) return
+    const current = event.points.find(p => address(p) === url)
+    if (fresh(event) && event.latest === current.id) remember(page, event, true)
+    const follow = button('trace-follow')
+    function refreshFollow() {
+      const on = Boolean(followed(event))
+      follow.setAttribute('aria-pressed', String(on))
+      follow.textContent = (on ? '已关注' : '＋ 关注事件') + (on && !local ? '（仅本页）' : '')
+      follow.title = on ? '取消关注此事件' : '在「动态」中查看后续，关注只保存在此浏览器'
+    }
+    refreshFollow()
+    follow.onclick = () => {
+      remember(page, event, !followed(event))
+      refreshFollow()
+      update()
+    }
+    if (event.points.length < 2) {
+      meta.append(follow)
+      return
+    }
+    const bar = el('div','trace-bar')
+    const toggle = button('trace-toggle trace-title','事件时间线')
+    const count = event.points.length
+    toggle.append(el('span', 'trace-count', (event.selected ? '精选 ' : '') + count + ' 条'))
+    bar.append(toggle, follow)
+    const panel = el('div','trace-panel')
+    const list = el('ol', 'trace-list')
+    list.setAttribute('aria-label','事件时间线，按发布时间排列，使用北京时间')
+    const present = new Set([...body.querySelectorAll('.reply a')].map(a => a.href))
+    let start = 0
+    fold(toggle, panel, 'reader-timeline', expanded => {
+      if (expanded) {
+        start = body.closest('.reader-scroll')?.scrollTop || 0
+        if (fresh(event)) remember(page, event, true)
+        if (!list.childElementCount) {
+          const year = new Set(event.points.map(p => when(p,true).textContent.slice(0,4))).size > 1
+          for (const post of event.points) list.append(step(page,post,current.id,year,present,update))
+        }
+      }
+      update()
+    })
+    const end = button('trace-end','收起时间线 ↑')
+    end.onclick = () => {
+      toggle.click()
+      toggle.focus({preventScroll:true})
+      body.closest('.reader-scroll').scrollTop = start
+    }
+    panel.append(list, end)
+    const intro = body.querySelector('.share') || body.querySelector('.digest') || body.querySelector('.reader-original')
+    if (intro) intro.after(bar, panel)
+    else body.prepend(bar, panel)
+  }
+
+  // Some later posts have enough evidence to update an event without a place on a board.
+  // Use the same reader contract, without inventing a translation, score or like count.
+  function unranked(post) {
+    const row = el('details'), head = el('summary'), body = el('div', 'full')
+    const by = el('span','m')
+    by.append(el('span','', '@' + post.by), ' · ', when(post))
+    head.append(el('span','t',post.title), by)
+    if (post.summary) {
+      const digest = el('p','digest')
+      digest.append(el('strong','','摘要'), post.summary)
+      body.append(digest)
+    }
+    if (post.translation) {
+      const zh = el('p','zh',post.translation)
+      zh.dataset.label = '中文译文'
+      body.append(zh)
+    }
+    const original = el('p','en',post.body)
+    original.dir = 'auto'
+    original.dataset.label = post.clipped ? '原文片段' : '原文'
+    if (post.summary || post.translation) {
+      const toggle = el('div','reader-original')
+      toggle.hidden = true
+      toggle.dataset.caption = original.dataset.label
+      toggle.dataset.lang = 'en'
+      const verbatim = el('p')
+      verbatim.dir = 'auto'
+      verbatim.dataset.verbatim = 'en'
+      toggle.append(verbatim)
+      body.append(toggle)
+    }
+    const copy = button('', '复制' + original.dataset.label)
+    copy.dataset.copy = 'en'
+    const actions = el('p','acts')
+    const link = source(post)
+    link.textContent = '原文'
+    actions.append(link, copy)
+    body.append(original, actions)
+    row.append(head,body)
+    return row
+  }
+  function entry(page, event) {
+    const post = event.last
+    const row = page.rows.get(address(post))?.cloneNode(true) || unranked(post)
+    row.open = false
+    row.id = 'event-' + post.id
+    const head = row.querySelector('summary')
+    head.setAttribute('aria-haspopup','dialog')
+    head.querySelector('b')?.remove()
+    const label = el('span','stream-detail')
+    if (fresh(event)) label.append(el('span','stream-new','新进展'))
+    label.append(when(post), el('span','', '@' + post.by))
+    if (event.points.length > 1) {
+      const n = event.points.length
+      label.append(el('span','stream-count','时间线 ' + n + ' 条'))
+    }
+    if (post.basis) label.append(el('span','trace-basis',post.basis))
+    head.prepend(label)
+    const earlier = event.points.find(p => p.id !== post.id && p.summary && p.title)
+    const title = head.querySelector('.t')
+    let body = post.summary || post.translation
+    if (!body && earlier && post.body) {
+      // Describe the subject in the list without attributing an older abstract to the new post.
+      title.textContent = earlier.title
+      body = post.body
+    }
+    if (body && body !== title.textContent) head.append(el('span','stream-excerpt', body))
+    const item = el('li')
+    item.append(row)
+    return item
+  }
+
+  function stream(page) {
+    const section = el('section')
+    section.id = 'updates'
+    section.setAttribute('aria-label','事件动态')
+    const heading = el('div','head')
+    const title = el('h2','','动态')
+    const filters = el('div','stream-filter')
+    const query = el('input')
+    query.type = 'search'
+    query.placeholder = '搜事件、作者'
+    query.setAttribute('aria-label','搜索本期事件和作者')
+    query.autocomplete = 'off'
+    query.spellcheck = false
+    const status = el('p','stream-status')
+    status.setAttribute('role','status')
+    const list = el('ol','stream-list')
+    const dormant = el('div','stream-past')
+    // A five-minute refresh may swap the whole main element. Preserve the view without
+    // sending a reader's search or follow list to the server or putting it in the URL.
+    const previous = document.querySelector('#updates:not([hidden])')
+    let mode = previous?.querySelector('[data-view][aria-pressed="true"]')?.dataset.view || 'latest'
+    query.value = previous?.querySelector('input')?.value || ''
+    function draw() {
+      const word = query.value.trim().toLowerCase().replace(/^@/, '')
+      for (const b of filters.children) b.setAttribute('aria-pressed',String(b.dataset.view === mode))
+      const shown = page.feed.filter(event => {
+        if (mode === 'threads' && event.points.length < 2) return false
+        if (mode === 'following' && !followed(event)) return false
+        return !word || event.search.includes(word)
+      })
+      list.replaceChildren(...shown.map(event => entry(page, event)))
+      dormant.replaceChildren()
+      if (mode === 'following') {
+        const current = new Set(page.feed.map(event => followed(event)?.key))
+        const previous = [...saved.values()].filter(mark => !current.has(mark.key) &&
+          (!word || mark.title.toLowerCase().includes(word)))
+        if (previous.length) {
+          dormant.append(el('h3','','本期暂无新帖'))
+          for (const mark of previous) {
+            const line = el('p'), remove = button('', '取消关注')
+            remove.onclick = () => {
+              saved.delete(mark.key)
+              persist()
+              draw()
+            }
+            line.append(el('span','', mark.title), remove)
+            dormant.append(line)
+          }
+        }
+      }
+      const count = shown.filter(fresh).length
+      if (shown.length) status.textContent = '共 ' + shown.length + ' 条 · 按最新发帖时间排序' +
+        (count ? ' · ' + count + ' 条关注有更新' : '')
+      else if (word && !dormant.childElementCount) status.textContent = '没有找到匹配的事件，试试其他关键词或作者名。'
+      else if (mode === 'following') status.textContent = dormant.childElementCount ?
+        '关注的事件有后续时，会重新出现在这里。' : '在卡片里点「关注事件」，有后续时就能在这里看到。关注只保存在这个浏览器。'
+      else status.textContent = '本期暂时没有相关进展。'
+      page.changed = false
+    }
+    for (const [view,name] of [['latest','最新'],['threads','有进展'],['following','已关注']]) {
+      const control = button('', name)
+      control.dataset.view = view
+      control.onclick = () => { mode = view; draw() }
+      filters.append(control)
+    }
+    query.oninput = draw
+    // The visible name already appears in the topic strip. Keep it for the reader toolbar.
+    title.hidden = true
+    heading.append(title, filters, query)
+    const info = el('p','stream-about','时间均为北京时间。时间线可回溯更早的公开帖，内容匹配的线索会标出依据。')
+    section.append(heading, status, list, dormant, info)
+    page.root.querySelector('#general').before(section)
+    page.draw = draw
+    page.reveal = hash => {
+      if (!/^#event-\d{15,20}$/.test(hash) || list.querySelector(hash)) return
+      mode = 'latest'
+      query.value = ''
+      draw()
+    }
+    for (const event of page.feed) {
+      event.search = event.points.map(p => [p.by,p.title,p.summary,p.date && p.id,
+        inlineText(page,p).body].filter(Boolean).join(' ')).join(' ').toLowerCase()
+    }
+    draw()
+    return section
+  }
+
+  function reconcile() {
+    const page = pages.get(document.querySelector('main'))
+    if (!page?.changed) return
+    badge(page)
+    if (page.section && !page.section.hidden) page.draw()
+  }
+  function mount(root, url, mine) {
+    const page = index(root)
+    if (!page || !page.stories.size) return false
+    const nav = root.querySelector('.topic-links')
+    let link = nav.querySelector('[data-updates]')
+    if (!link) {
+      link = el('a','','动态')
+      link.dataset.updates = ''
+      link.dataset.topic = 'updates'
+      link.href = '?topic=updates'
+    }
+    if (nav.children[1] !== link) nav.firstElementChild.after(link)
+    badge(page)
+    const active = !mine && url.searchParams.get('topic') === 'updates'
+    if (active && !page.section) page.section = stream(page)
+    if (page.section) {
+      page.section.hidden = !active
+      if (active && page.changed) page.draw()
+      if (active && url.hash) page.reveal(url.hash)
+    }
+    return active
+  }
+  window.addEventListener('storage', e => {
+    if (e.key !== storageKey && e.key !== null) return
+    load()
+    const page = pages.get(document.querySelector('main'))
+    if (!page) return
+    page.changed = true
+    if (!document.querySelector('#board-reader[open]')) reconcile()
+  })
+  return {article, mount, reconcile}
+})();
+
+
 // Copy buttons, and a quiet refresh that keeps the reader's place.
 const main = () => document.querySelector('main')
 // innerText is empty inside a closed row, so read the source text instead.
@@ -399,6 +829,7 @@ function showTopic(root, url) {
   const nav = root.querySelector('.topic-links')
   if (!nav) return
   const mine = interests.renderMenu(root, url)
+  const updates = eventReader.mount(root, url, mine)
   const slug = url.searchParams.get('topic')
   const sub = url.searchParams.get('sub')
   const selected = [...nav.children].find(a => a.dataset.topic === slug) || nav.firstElementChild
@@ -412,7 +843,7 @@ function showTopic(root, url) {
   const group = !mine && groups.find(g => g.dataset.group === selected.dataset.topic)
   for (const g of groups) g.hidden = g !== group || g.children.length < 2
   panel.hidden = !group && !mine
-  general.hidden = Boolean(group || mine)
+  general.hidden = Boolean(group || mine || updates)
   const pair = panel.querySelector('.pair')
   pair.replaceChildren()
   if (mine) return interests.draw(root, mine)
@@ -627,7 +1058,7 @@ document.addEventListener('visibilitychange', refresh)
   }
   function updateJump() {
     if (!dialog.open) return
-    jump.hidden = !full.querySelector('h3') || !$('.discussion') || scroll.scrollHeight <= scroll.clientHeight
+    jump.hidden = !full.querySelector('h3') || !$('.discussion, .trace-panel:not([hidden])') || scroll.scrollHeight <= scroll.clientHeight
     jumpLabel()
   }
   if (window.ResizeObserver) new ResizeObserver(updateJump).observe(scroll)
@@ -748,6 +1179,7 @@ document.addEventListener('visibilitychange', refresh)
     const reason = body.querySelector('.why')
     body.insertBefore(full, reason)
     full.append(copies)
+    eventReader.article(row, body, meta, updateJump)
     return page
   }
 
@@ -786,6 +1218,7 @@ document.addEventListener('visibilitychange', refresh)
   function dismiss() {
     if (!dialog.open) return
     dialog.close()
+    eventReader.reconcile()
     html.classList.remove('reader-open', 'reader-gutter')
     const trigger = find(origin.id)?.querySelector('summary')
     trigger?.focus({preventScroll:true})
