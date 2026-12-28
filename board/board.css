@@ -61,7 +61,14 @@ summary b { font-weight: 450; color: var(--muted) }
 .share a { color: var(--muted) }
 html:not(.js) .share:not(:has(a)) { display: none }
 .full .en-title { font-weight: 600 }
-.full .zh { margin-top: 0.75rem }
+/* The native details view keeps the same labels without JavaScript. */
+details .full > [data-label]::before {
+  content: attr(data-label);
+  display: block;
+  margin: .875rem 0 .25rem;
+  font-weight: 650;
+}
+details .full > .en-title { margin-bottom: .25rem }
 .full .why { margin-top: 0.75rem; font-size: 0.8125rem; color: var(--muted) }
 .acts { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.75rem }
 .acts a { font-size: 0.8125rem; text-underline-offset: 0.2em; text-decoration-thickness: 1px }
@@ -327,13 +334,13 @@ html[data-theme="dark"] #board-reader::backdrop { background: rgb(0 0 0 / 64%) }
 }
 #board-reader .reader-bar button[hidden] { display: none }
 /* Keep the slider under the pointer when the full text starts or stops fitting. */
-#board-reader:has(.discussion):has(.reader-text .zh) [data-jump][hidden] { display: inline-flex; visibility: hidden }
+#board-reader:has(.discussion):has(.reader-text h3) [data-jump][hidden] { display: inline-flex; visibility: hidden }
 #board-reader button:disabled { cursor: default; opacity: .32 }
 #board-reader [data-jump] { padding-inline: .625rem; font-weight: 500; white-space: nowrap }
 #board-reader svg { width: 1.25rem; height: 1.25rem; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; fill: none }
 @media (hover: hover) {
   #board-reader .reader-bar button:enabled:hover { background: var(--hover) }
-  #board-reader :is(.reader-meta, .share, .reader-copy, .reply) :is(a, button):hover { color: var(--ink); text-decoration: underline }
+  #board-reader :is(.reader-meta, .share, .reader-copy, .reply, .reader-original) :is(a, button):hover { color: var(--ink); text-decoration: underline }
 }
 #board-reader :focus-visible { outline-offset: -2px }
 #board-reader .reader-scroll {
@@ -374,7 +381,7 @@ html[data-theme="dark"] #board-reader::backdrop { background: rgb(0 0 0 / 64%) }
 #board-reader .reader-meta { margin-block: .375rem 1rem }
 #board-reader .reader-byline { min-width: 0 }
 #board-reader .reader-byline span { display: inline-block; max-width: 100% }
-#board-reader .acts { margin: 0 }
+#board-reader .acts { display: contents; margin: 0 }
 #board-reader .reader-meta a, #board-reader .share :is(a,button), #board-reader .reader-copy button {
   color: var(--muted);
   font-size: .875rem;
@@ -386,34 +393,74 @@ html[data-theme="dark"] #board-reader::backdrop { background: rgb(0 0 0 / 64%) }
 }
 #board-reader .reader-meta a::after { content: " ↗"; font-size: .8em }
 #board-reader .reader-meta [data-author-post] { color: var(--ink); display: inline-block }
-#board-reader .reader-meta .source-likes { margin-inline-start: -.65rem }
+#board-reader .reader-meta a { min-width: 0; max-width: 100%; overflow-wrap: anywhere }
+#board-reader .reader-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  color: var(--ink);
+  min-height: 2.25rem;
+  padding-inline: .15rem;
+  font-size: .875rem;
+  font-weight: 550;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+#board-reader .reader-toggle::after {
+  content: "";
+  width: .45em;
+  height: .45em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-.12em) rotate(45deg);
+}
+#board-reader .reader-toggle[aria-expanded="true"]::after { transform: translateY(.12em) rotate(225deg) }
+#board-reader .reader-original { margin-block: .25rem 1.625rem }
+#board-reader .reader-original p { white-space: pre-wrap; line-height: 1.68 }
+#board-reader .reader-original p + h3 { margin-top: 1.25rem }
+#board-reader .reader-original p strong { display: inline-block; margin-bottom: .375rem }
+#board-reader .reader-collapse {
+  margin-top: .5rem;
+  font-size: .875rem;
+  min-height: 44px;
+  color: var(--muted);
+}
+#board-reader .reader-collapse::after { content: " ↑" }
 #board-reader .full { max-width: none; padding: 0; font-size: inherit }
 #board-reader .digest { text-wrap: pretty }
-#board-reader .digest strong { display: none }
+#board-reader :is(.digest strong, .discussion strong, .reader-original h3, .reader-text h3) {
+  display: block;
+  color: var(--ink);
+  margin: 0 0 .375rem;
+  font-size: var(--reader-size);
+  line-height: 1.45;
+  font-weight: 680;
+}
 #board-reader .share { margin: .375rem 0 0 }
-#board-reader .discussion { margin: 1.375rem 0 0; padding: 0; border: 0; font-size: .875rem }
-#board-reader .discussion strong { font-size: var(--reader-size); font-weight: 620 }
-#board-reader .reply { margin-top: 1rem; line-height: 1.5 }
+#board-reader .discussion { margin: 1.5rem 0 0; padding: 0; border: 0; font-size: .875rem }
+#board-reader .discussion strong { display: inline; margin: 0 }
+#board-reader .reply-total, #board-reader .reply-to {
+  color: var(--muted);
+  margin-inline-start: .5em;
+  font-weight: 450;
+  font-size: .875rem;
+}
+#board-reader .reply { margin-top: .875rem; line-height: 1.5 }
+#board-reader .reply:first-of-type { margin-top: .5rem }
 #board-reader .reply p { margin-top: .25rem; font-size: var(--reader-size); line-height: 1.7; text-wrap: pretty }
 #board-reader .reply a { display: inline-block; max-width: 100%; text-underline-offset: .2em }
-#board-reader .reader-text:not(:first-child) { margin-top: 1.625rem }
+#board-reader .reader-text:not(:first-child), #board-reader .reader-text h3:not(:first-child) { margin-top: 1.625rem }
 #board-reader .reader-text .zh { margin-top: 0 }
-#board-reader .reader-text .zh::before {
-  content: '中文';
-  display: block;
-  margin-bottom: .375rem;
-  font-size: var(--reader-size);
-  font-weight: 620;
-}
 #board-reader .en-title { font-size: 1.0625em; line-height: 1.42; margin-bottom: .625rem; text-wrap: pretty }
-#board-reader .zh + .en-title { margin-top: 1.5rem }
 #board-reader .en { line-height: 1.68 }
 #board-reader .reader-copy { margin-top: .875rem }
 #board-reader .why { color: var(--muted); font-size: .875rem; margin-top: 1.5rem; line-height: 1.75 }
 #board-reader .why span { display: inline-block; max-width: 100% }
 @media (pointer: coarse) {
   #board-reader .reader-size input { --thumb: 16px }
-  #board-reader :is(.acts, .share, .reader-copy) > :is(a,button) { display: inline-flex; align-items: center; min-height: 44px }
+  #board-reader :is(.share, .reader-copy) > :is(a,button) { display: inline-flex; align-items: center; min-height: 44px }
+  #board-reader .reader-meta a { display: inline-block; padding-block: .6875rem }
+  #board-reader .reader-toggle { min-height: 44px }
   #board-reader .reply a { padding-block: .625rem; margin-block: -.625rem }
 }
 @media (max-width: 44rem), (max-height: 32rem) {
@@ -431,9 +478,7 @@ html[data-theme="dark"] #board-reader::backdrop { background: rgb(0 0 0 / 64%) }
   #board-reader .discussion { margin-top: 1rem }
 }
 @media (max-width: 32rem) {
-  #board-reader .reader-meta { display: block }
-  #board-reader .reader-meta:has(.reader-byline [data-author-post]) { display: flex }
-  #board-reader .reader-meta:has(.acts) { margin-bottom: .625rem }
+  #board-reader .reader-meta { margin-bottom: .625rem }
 }
 @container reading (width < 33rem) {
   #board-reader .reader-source { display: none }

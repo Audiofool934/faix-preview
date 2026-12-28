@@ -550,7 +550,7 @@ document.addEventListener('visibilitychange', refresh)
         <input type="range" min="14" max="22" step="1" value="16" aria-label="阅读字号">
         <span aria-hidden="true">A</span>
       </div>
-      <button type="button" data-jump aria-label="中英全文"><span>中英</span>全文</button>
+      <button type="button" data-jump aria-label="跳到正文"><span>跳到</span>正文</button>
       <button type="button" data-close autofocus aria-label="关闭阅读器" aria-keyshortcuts="Escape">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13m0-13-13 13"/></svg>
       </button>
@@ -618,7 +618,7 @@ document.addEventListener('visibilitychange', refresh)
     const top = full.offsetTop
     const bottom = scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 2
     const reading = scroll.scrollTop > 0 && (scroll.scrollTop >= top - 24 || bottom)
-    const name = reading ? '返回上文' : '中英全文'
+    const name = reading ? '返回上文' : '跳到正文'
     if (jump.textContent !== name) {
       jump.setAttribute('aria-label', name)
       jump.firstElementChild.textContent = name.slice(0, 2)
@@ -627,13 +627,13 @@ document.addEventListener('visibilitychange', refresh)
   }
   function updateJump() {
     if (!dialog.open) return
-    jump.hidden = !full.querySelector('.zh') || !$('.discussion') || scroll.scrollHeight <= scroll.clientHeight
+    jump.hidden = !full.querySelector('h3') || !$('.discussion') || scroll.scrollHeight <= scroll.clientHeight
     jumpLabel()
   }
   if (window.ResizeObserver) new ResizeObserver(updateJump).observe(scroll)
   scroll.addEventListener('scroll', jumpLabel, {passive:true})
   jump.addEventListener('click', () => {
-    if (jump.textContent === '中英全文') {
+    if (jump.textContent === '跳到正文') {
       returnTo = mark()
       scroll.scrollTop = fullStart()
     } else {
@@ -642,6 +642,49 @@ document.addEventListener('visibilitychange', refresh)
     }
     jumpLabel()
   })
+
+  function sourceToggle(body, source) {
+    // The outbound link and in-page control stay separate, including on touch screens.
+    const original = body.querySelector('.reader-original')
+    if (!original) return
+    const same = original.querySelector('[data-verbatim]')
+    if (same) same.textContent = body.querySelector('.' + same.dataset.verbatim).textContent
+    original.id = 'reader-original'
+    original.hidden = true
+    const toggle = document.createElement('button')
+    toggle.type = 'button'
+    toggle.className = 'reader-toggle'
+    toggle.setAttribute('aria-controls', original.id)
+    toggle.setAttribute('aria-expanded', 'false')
+    toggle.textContent = original.dataset.caption
+    const end = document.createElement('button')
+    end.type = 'button'
+    end.className = 'reader-collapse'
+    end.textContent = '收起' + original.dataset.caption
+    end.hidden = true
+    let start
+    toggle.addEventListener('click', () => {
+      if (original.hidden) start = scroll.scrollTop
+      original.hidden = !original.hidden
+      toggle.setAttribute('aria-expanded', String(!original.hidden))
+      end.hidden = true
+      if (!original.hidden && original.offsetHeight > scroll.clientHeight) end.hidden = false
+      updateJump()
+    })
+    end.addEventListener('click', () => {
+      toggle.click()
+      toggle.focus({preventScroll:true})
+      scroll.scrollTop = start
+    })
+    original.append(end)
+    source.after(toggle)
+    body.prepend(original)
+    // The same-language copy stays available to copy and export without repeating it below.
+    const lang = original.dataset.lang
+    const duplicate = !body.querySelector('.zh') ? '.en' :
+      lang === 'zh' ? '.zh' : lang === 'en' ? '.en, .en-title' : null
+    if (duplicate) for (const node of body.querySelectorAll(duplicate)) node.hidden = true
+  }
 
   function article(row) {
     // Work on a copy. Exports, topic matching and native fallback keep the original.
@@ -657,35 +700,50 @@ document.addEventListener('visibilitychange', refresh)
       if (i % 2) title.append(Object.assign(document.createElement('span'), {textContent:part}))
       else title.append(part)
     })
-    const byline = row.querySelector('summary .m').cloneNode(true)
-    byline.className = 'reader-byline'
-    byline.querySelector('.reply-count')?.remove()
     const body = row.querySelector('.full').cloneNode(true)
     const actions = body.querySelector('.acts')
+    const source = actions.querySelector('a')
     const primary = actions.querySelector('[data-author-post="post"]')
-    if (primary) byline.replaceChildren(primary)
     const copies = document.createElement('div')
     copies.className = 'reader-copy'
     for (const button of actions.querySelectorAll('button')) copies.append(button)
     for (const a of body.querySelectorAll('a')) a.target = '_blank'
-    if (primary) primary.target = '_blank'
     const meta = document.createElement('div')
     meta.className = 'reader-meta'
-    meta.append(byline, actions)
+    const byline = row.querySelector('summary .m').cloneNode(true)
+    byline.querySelector('.reply-count')?.remove()
+    if (primary) {
+      meta.append(primary)
+      const likes = actions.querySelector('.source-likes')
+      if (likes) source.append(' · ', likes)
+    } else if (byline.querySelector('span')) {
+      source.replaceChildren(...byline.childNodes)
+      source.className = 'reader-byline'
+    } else {
+      // A link-only custom topic has keywords, not an attributed article.
+      byline.className = 'reader-byline'
+      meta.append(byline)
+    }
+    meta.append(actions)
+    sourceToggle(body, source)
     page.append(title, meta, body)
-    // Keep the digest and discussion first. No second, empty language for a partial entry.
-    const zh = body.querySelector('.zh')
-    const en = body.querySelector('.en')
+    // Labels stay out of copied text. A custom topic may contain only a link.
     full = document.createElement('div')
     full.className = 'reader-text'
-    if (zh) full.append(zh)
-    const heading = body.querySelector('.en-title')
-    if (heading) full.append(heading)
-    if (en) full.append(en)
+    for (const node of body.querySelectorAll('.zh, .en-title, .en')) {
+      if (node.dataset.label && !node.hidden) {
+        const label = document.createElement('h3')
+        label.textContent = node.dataset.label
+        full.append(label)
+      }
+      full.append(node)
+    }
     const notes = body.querySelector('.discussion')
     if (notes) {
-      const label = notes.querySelector('strong')
-      label.append(' ' + notes.querySelectorAll('.reply').length)
+      const count = document.createElement('span')
+      count.className = 'reply-total'
+      count.textContent = notes.querySelectorAll('.reply').length
+      notes.querySelector('strong').after(count)
     }
     const reason = body.querySelector('.why')
     body.insertBefore(full, reason)
@@ -720,6 +778,8 @@ document.addEventListener('visibilitychange', refresh)
       if (innerWidth > html.clientWidth) html.classList.add('reader-gutter')
       html.classList.add('reader-open')
       dialog.showModal()
+      // A hidden dialog has no scroll box. Reset again once it participates in layout.
+      scroll.scrollTop = 0
       updateJump()
     }
   }
