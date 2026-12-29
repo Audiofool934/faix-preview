@@ -847,7 +847,7 @@ function showTopic(root, url) {
   const pair = panel.querySelector('.pair')
   pair.replaceChildren()
   if (mine) return interests.draw(root, mine)
-  panel.querySelector('.head p').textContent = '热度和重要性各占一半'
+  panel.querySelector('.head p').textContent = general.querySelector('#top10 .head p').textContent
   panel.querySelector('[data-copy=board]').hidden = false
   if (!group) return
   const active = [...group.children].find(a => a.dataset.sub === sub) || group.firstElementChild
